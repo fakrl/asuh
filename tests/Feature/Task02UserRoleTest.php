@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\RefOption;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Hash;
@@ -65,6 +66,12 @@ test('admin can create user with validation', function () {
         'is_active' => true,
     ]);
 
+    RefOption::create([
+        'kategori' => 'area_aa',
+        'nilai' => 'Area Selatan',
+        'is_active' => true,
+    ]);
+
     actingAs($admin);
 
     // Test creating PIC without area_aa fails
@@ -78,9 +85,22 @@ test('admin can create user with validation', function () {
             'is_active' => true,
         ])
         ->call('create')
-        ->assertHasFormErrors(['area_aa' => 'required']);
+        ->assertHasFormErrors(['area_aa']);
 
-    // Test creating PIC with area_aa succeeds
+    // Test creating PIC with non-existent or inactive area_aa fails
+    Livewire::test(CreateUser::class)
+        ->fillForm([
+            'name' => 'PIC Salah Area',
+            'email' => 'picsalah@asuh.test',
+            'password' => 'password1234',
+            'role' => Role::Pic->value,
+            'area_aa' => 'Area Tidak Ada',
+            'is_active' => true,
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['area_aa']);
+
+    // Test creating PIC with active area_aa succeeds
     Livewire::test(CreateUser::class)
         ->fillForm([
             'name' => 'PIC Sukses',

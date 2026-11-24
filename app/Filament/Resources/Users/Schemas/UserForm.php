@@ -3,11 +3,13 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Enums\Role;
+use App\Models\RefOption;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\Rule;
 
 class UserForm
 {
@@ -44,10 +46,16 @@ class UserForm
                     ->required()
                     ->live(),
 
-                TextInput::make('area_aa')
+                Select::make('area_aa')
                     ->label('Area AA')
-                    ->maxLength(255)
-                    ->required(fn (Get $get): bool => $get('role') === Role::Pic->value || $get('role') === 'pic'),
+                    ->options(fn () => RefOption::byKategori('area_aa')->active()->pluck('nilai', 'nilai'))
+                    ->searchable()
+                    ->required(fn (Get $get): bool => $get('role') === Role::Pic->value || $get('role') === 'pic')
+                    ->rule(
+                        Rule::exists('ref_options', 'nilai')
+                            ->where('kategori', 'area_aa')
+                            ->where('is_active', true)
+                    ),
 
                 Toggle::make('is_active')
                     ->label('Aktif')
