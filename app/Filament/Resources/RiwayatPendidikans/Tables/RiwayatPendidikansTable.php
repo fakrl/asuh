@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\RiwayatPendidikans\Tables;
 
 use App\Enums\PeristiwaPendidikan;
+use App\Enums\Role;
 use App\Enums\StatusProgram;
 use App\Enums\Tingkat;
 use Filament\Actions\BulkActionGroup;
@@ -13,6 +14,9 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
+use pxlrbt\FilamentExcel\Exports\ExcelExport;
 
 class RiwayatPendidikansTable
 {
@@ -99,12 +103,21 @@ class RiwayatPendidikansTable
                         Tingkat::Lainnya->value => 'Lainnya',
                     ]),
             ])
+            ->headerActions([
+                ExportAction::make()
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic]))
+                    ->exports([
+                        ExcelExport::make()->fromTable(),
+                    ]),
+            ])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()->visible(fn () => $isAdmin),
             ])
             ->toolbarActions([
+                ExportBulkAction::make()
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic])),
                 BulkActionGroup::make([
                     DeleteBulkAction::make()->visible(fn () => $isAdmin),
                 ]),

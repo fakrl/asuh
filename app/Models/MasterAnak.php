@@ -107,7 +107,7 @@ class MasterAnak extends Model
 
     public function getNoKkDisplayAttribute(): ?string
     {
-        return MaskKk::maskForUser($this->no_kk, auth()->user());
+        return MaskKk::maskForUser($this->no_kk, auth()->user(), $this->area_aa);
     }
 
     public function riwayatPendidikan(): HasMany

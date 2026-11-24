@@ -24,13 +24,17 @@ class MaskKk
         return str_repeat('*', 12) . $lastFour;
     }
 
-    public static function maskForUser(?string $noKk, ?User $user): ?string
+    public static function maskForUser(?string $noKk, ?User $user, ?string $recordArea = null): ?string
     {
         if (blank($noKk)) {
             return null;
         }
 
-        if ($user && ($user->isAdmin() || $user->isPic())) {
+        if ($user && $user->isAdmin()) {
+            return $noKk;
+        }
+
+        if ($user && $user->isPic() && ($recordArea === null || $user->area_aa === $recordArea)) {
             return $noKk;
         }
 

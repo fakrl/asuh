@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\RiwayatKegiatans\Tables;
 
+use App\Enums\Role;
 use App\Models\RefOption;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -11,6 +12,9 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
+use pxlrbt\FilamentExcel\Exports\ExcelExport;
 
 class RiwayatKegiatansTable
 {
@@ -71,12 +75,21 @@ class RiwayatKegiatansTable
                     ->label('Bentuk Kegiatan')
                     ->options(fn () => RefOption::byKategori('bentuk_kegiatan')->active()->pluck('nilai', 'nilai')),
             ])
+            ->headerActions([
+                ExportAction::make()
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic]))
+                    ->exports([
+                        ExcelExport::make()->fromTable(),
+                    ]),
+            ])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
                 DeleteAction::make()->visible(fn () => $isAdmin),
             ])
             ->toolbarActions([
+                ExportBulkAction::make()
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic])),
                 BulkActionGroup::make([
                     DeleteBulkAction::make()->visible(fn () => $isAdmin),
                 ]),

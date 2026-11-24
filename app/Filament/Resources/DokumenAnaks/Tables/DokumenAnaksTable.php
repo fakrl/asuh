@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DokumenAnaks\Tables;
 
+use App\Enums\Role;
 use App\Enums\StatusDokumen;
 use App\Models\DokumenAnak;
 use App\Models\RefOption;
@@ -15,6 +16,9 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
+use pxlrbt\FilamentExcel\Exports\ExcelExport;
 
 class DokumenAnaksTable
 {
@@ -80,6 +84,13 @@ class DokumenAnaksTable
                         StatusDokumen::PerluDiperbarui->value => 'Perlu diperbarui',
                     ]),
             ])
+            ->headerActions([
+                ExportAction::make()
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic]))
+                    ->exports([
+                        ExcelExport::make()->fromTable(),
+                    ]),
+            ])
             ->recordActions([
                 Action::make('buka')
                     ->label('Buka')
@@ -94,6 +105,8 @@ class DokumenAnaksTable
                 DeleteAction::make()->visible(fn () => $isAdmin),
             ])
             ->toolbarActions([
+                ExportBulkAction::make()
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic])),
                 BulkActionGroup::make([
                     DeleteBulkAction::make()->visible(fn () => $isAdmin),
                 ]),

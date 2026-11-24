@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MasterAnaks\Tables;
 
 use App\Enums\JenisKelamin;
+use App\Enums\Role;
 use App\Models\MasterAnak;
 use App\Models\RefOption;
 use Filament\Actions\BulkActionGroup;
@@ -18,6 +19,10 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
+use pxlrbt\FilamentExcel\Columns\Column;
+use pxlrbt\FilamentExcel\Exports\ExcelExport;
 
 class MasterAnaksTable
 {
@@ -89,6 +94,35 @@ class MasterAnaksTable
                 TrashedFilter::make()
                     ->visible(fn () => $isAdmin),
             ])
+            ->headerActions([
+                ExportAction::make()
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic]))
+                    ->exports([
+                        ExcelExport::make()
+                            ->fromTable()
+                            ->withColumns([
+                                Column::make('id_anak')->heading('ID Anak'),
+                                Column::make('nama_anak')->heading('Nama Anak'),
+                                Column::make('jenis_kelamin')->heading('L/P')
+                                    ->formatStateUsing(fn ($record) => $record->jenis_kelamin instanceof JenisKelamin ? $record->jenis_kelamin->value : $record->jenis_kelamin),
+                                Column::make('tempat_lahir')->heading('Tempat Lahir'),
+                                Column::make('tanggal_lahir')->heading('Tanggal Lahir')
+                                    ->formatStateUsing(fn ($record) => $record->tanggal_lahir?->format('Y-m-d')),
+                                Column::make('no_kk')->heading('No. KK')
+                                    ->formatStateUsing(function ($state, $record) {
+                                        $user = auth()->user();
+                                        if ($user?->isAdmin() || ($user?->isPic() && $user?->area_aa === $record?->area_aa)) {
+                                            return $record?->no_kk;
+                                        }
+                                        return $record?->no_kk_display;
+                                    }),
+                                Column::make('area_aa')->heading('Area AA'),
+                                Column::make('tanggal_terdaftar')->heading('Tanggal Terdaftar')
+                                    ->formatStateUsing(fn ($record) => $record->tanggal_terdaftar?->format('Y-m-d')),
+                                Column::make('status_terkini')->heading('Status Terkini'),
+                            ]),
+                    ]),
+            ])
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
@@ -97,6 +131,8 @@ class MasterAnaksTable
                 ForceDeleteAction::make()->visible(fn () => $isAdmin),
             ])
             ->toolbarActions([
+                ExportBulkAction::make()
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic])),
                 BulkActionGroup::make([
                     DeleteBulkAction::make()->visible(fn () => $isAdmin),
                     RestoreBulkAction::make()->visible(fn () => $isAdmin),
