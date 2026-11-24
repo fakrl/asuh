@@ -1,66 +1,149 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Informasi Anak Asuh (SIAA)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Informasi Manajemen Program Pembinaan dan Pembiayaan Anak Asuh berbasis Laravel 11 dan Filament Admin Panel.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Persyaratan Sistem
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **PHP:** >= 8.2 (Direkomendasikan PHP 8.3) dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`, `gd`, `zip`.
+- **Database:** MySQL >= 8.0 atau MariaDB >= 10.5 (Wajib mendukung SQL Mode default / Strict Mode).
+- **Composer:** >= 2.x
+- **Web Server:** Nginx, Apache, atau LiteSpeed.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 2. Instalasi & Setup Lokal
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Clone repositori dan install dependensi:**
+   ```bash
+   git clone <repo-url> asuh
+   cd asuh
+   composer install
+   ```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+2. **Setup file konfigurasi environment:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+3. **Konfigurasi Database di `.env`:**
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=asuh
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-## Laravel Sponsors
+4. **Jalankan Migration & Seeder Dasar:**
+   ```bash
+   php artisan migrate --seed
+   ```
+   *Seeder dasar membuat akun default: `admin@asuh.test` / `password` dan referensi opsi dasar.*
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+5. **(Opsional) Generate Data Demo (HANYA Environment Local):**
+   ```bash
+   php artisan db:seed --class=DemoSeeder
+   ```
+   *Membuat 30 anak asuh di 3 area (Barat, Timur, Selatan), multi-tahun ajaran, riwayat kegiatan, dokumen, serta akun demo PIC dan Viewer.*
 
-### Premium Partners
+6. **Jalankan server pengembangan:**
+   ```bash
+   php artisan serve
+   ```
+   Akses panel admin di `http://127.0.0.1:8000/admin`.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+---
 
-## Contributing
+## 3. Matriks Peran & Hak Akses (Role-Based Access Control)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Modul / Fitur | Admin | PIC (Penanggung Jawab Area) | Viewer (Donatur / Pimpinan) |
+|---|---|---|---|
+| **User & Akun** | CRUD Penuh | Akses Ditolak (403) | Akses Ditolak (403) |
+| **Pilihan Referensi** | CRUD Penuh | Akses Ditolak (403) | Akses Ditolak (403) |
+| **Audit Log** | Read-Only | Akses Ditolak (403) | Akses Ditolak (403) |
+| **Master Anak** | CRUD Semua Area | CRUD Khusus Area Sendiri | Read-Only (Semua Area) |
+| **Tampilan No. KK** | Penuh (16 digit) | Penuh (Area Sendiri Saja) | Di-mask (`************1234`) |
+| **Riwayat Pendidikan** | CRUD Semua Area | CRUD Khusus Area Sendiri | Read-Only (Semua Area) |
+| **Riwayat Kegiatan** | CRUD Semua Area | CRUD Khusus Area Sendiri | Read-Only (Semua Area) |
+| **Dokumen Anak** | CRUD Semua Area | CRUD Khusus Area Sendiri | Read-Only (Buka link Drive) |
+| **Hapus Data (Soft Delete)** | Ya (Delete/Restore/Force) | Ditolak (403) | Ditolak (403) |
+| **Kenaikan Kelas Wizard** | Ya (Semua Area) | Ya (Khusus Area Sendiri) | Akses Ditolak (403) |
+| **Export Data (Excel/CSV)**| Ya | Ya (Terscope Area Sendiri) | Tersembunyi / Tidak Tersedia |
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 4. Akun Demo Bawaan
 
-## Security Vulnerabilities
+| Role | Email | Password | Keterangan |
+|---|---|---|---|
+| **Admin** | `admin@asuh.test` | `password` | Hak akses penuh seluruh sistem |
+| **PIC Barat** | `pic.barat@asuh.test` | `password` | PIC Area Barat |
+| **PIC Timur** | `pic.timur@asuh.test` | `password` | PIC Area Timur |
+| **PIC Selatan** | `pic.selatan@asuh.test` | `password` | PIC Area Selatan |
+| **Viewer** | `viewer@asuh.test` | `password` | Akses baca read-only, No. KK disensor |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## 5. Panduan Deployment (VPS Linux / Shared Hosting)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 5.1 Persiapan Server & Permissions
+1. Pastikan `document root` web server diarahkan ke direktori `public/`.
+2. Berikan hak akses tulis ke folder cache dan log:
+   ```bash
+   chmod -R 775 storage bootstrap/cache
+   chown -R www-data:www-data storage bootstrap/cache
+   ```
+3. Buat symlink storage jika ada berkas lokal:
+   ```bash
+   php artisan storage:link
+   ```
+
+### 5.2 Optimasi Produksi
+Di server produksi, aktifkan optimasi cache Laravel:
+```bash
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+### 5.3 Keamanan Produksi
+- Pastikan `APP_ENV=production` dan `APP_DEBUG=false` pada `.env`.
+- Sistem secara otomatis memaksakan skema **HTTPS** saat `APP_ENV=production`.
+- Rate limiting login diaktifkan untuk menangkal serangan brute force (maksimal 5 percobaan per menit per email/IP).
+
+---
+
+## 6. Backup Database Otomatis (Cron Job)
+
+Untuk menjaga integritas dan keamanan data anak asuh, lakukan backup terjadwal MySQL menggunakan cron job:
+
+```bash
+crontab -e
+```
+
+Tambahkan baris berikut untuk backup database harian pada pukul 02:00 dini hari (disimpan terkompresi `.sql.gz` dengan rotasi retensi 30 hari):
+
+```bash
+0 2 * * * mysqldump -u root -p'PASSWORD_DB' asuh | gzip > /var/backups/asuh/backup_asuh_$(date +\%Y\%m\%d_\%H\%M\%S).sql.gz
+0 3 * * * find /var/backups/asuh -type f -name "*.sql.gz" -mtime +30 -delete
+```
+
+---
+
+## 7. Pengujian (Automated Testing)
+
+Aplikasi dilengkapi dengan test suite lengkap berbasis Pest:
+
+```bash
+# Jalankan seluruh test suite
+php artisan test
+
+# Jalankan per tiket spesifikasi
+php artisan test --filter=Task10DashboardTest
+php artisan test --filter=Task11KenaikanKelasTest
+php artisan test --filter=Task12ExportTest
+```
