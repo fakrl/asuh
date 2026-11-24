@@ -6,6 +6,7 @@ use App\Filament\Resources\MasterAnaks\Pages\CreateMasterAnak;
 use App\Filament\Resources\MasterAnaks\Pages\EditMasterAnak;
 use App\Filament\Resources\MasterAnaks\Pages\ListMasterAnaks;
 use App\Filament\Resources\MasterAnaks\Pages\ViewMasterAnak;
+use App\Filament\Resources\MasterAnaks\RelationManagers\DokumenAnakRelationManager;
 use App\Filament\Resources\MasterAnaks\RelationManagers\RiwayatKegiatanRelationManager;
 use App\Filament\Resources\MasterAnaks\RelationManagers\RiwayatPendidikanRelationManager;
 use App\Filament\Resources\MasterAnaks\Schemas\MasterAnakForm;
@@ -70,6 +71,7 @@ class MasterAnakResource extends Resource
         return [
             RiwayatPendidikanRelationManager::class,
             RiwayatKegiatanRelationManager::class,
+            DokumenAnakRelationManager::class,
         ];
     }
 
