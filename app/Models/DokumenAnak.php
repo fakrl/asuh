@@ -8,10 +8,12 @@ use App\Support\AreaScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class DokumenAnak extends Model
 {
-    use HasFactory, AreaScope;
+    use HasFactory, AreaScope, LogsActivity;
 
     protected $table = 'dokumen_anak';
 
@@ -34,6 +36,13 @@ class DokumenAnak extends Model
             'semester' => Semester::class,
             'tanggal_dokumen' => 'date',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty();
     }
 
     protected static function booted(): void

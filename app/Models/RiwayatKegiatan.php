@@ -7,10 +7,12 @@ use App\Support\TahunAjaran;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class RiwayatKegiatan extends Model
 {
-    use HasFactory, AreaScope;
+    use HasFactory, AreaScope, LogsActivity;
 
     protected $table = 'riwayat_kegiatan';
 
@@ -44,6 +46,13 @@ class RiwayatKegiatan extends Model
             'nominal' => 'decimal:2',
             'bulan_spp' => 'integer',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty();
     }
 
     protected static function booted(): void

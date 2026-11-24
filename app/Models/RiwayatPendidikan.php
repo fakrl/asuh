@@ -9,10 +9,12 @@ use App\Support\AreaScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class RiwayatPendidikan extends Model
 {
-    use HasFactory, AreaScope;
+    use HasFactory, AreaScope, LogsActivity;
 
     protected $table = 'riwayat_pendidikan';
 
@@ -42,10 +44,16 @@ class RiwayatPendidikan extends Model
         ];
     }
 
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty();
+    }
+
     protected static function booted(): void
     {
         static::saving(function (RiwayatPendidikan $record) {
-            // Auto-set status_program dari peristiwa_pendidikan
             $peristiwa = $record->peristiwa_pendidikan instanceof PeristiwaPendidikan
                 ? $record->peristiwa_pendidikan->value
                 : (string) $record->peristiwa_pendidikan;

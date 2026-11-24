@@ -13,10 +13,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Activitylog\Contracts\Activity;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 class MasterAnak extends Model
 {
-    use HasFactory, SoftDeletes, AreaScope;
+    use HasFactory, SoftDeletes, AreaScope, LogsActivity;
 
     protected $table = 'master_anak';
 
@@ -52,6 +55,28 @@ class MasterAnak extends Model
             'anak_ke' => 'integer',
             'jumlah_saudara' => 'integer',
         ];
+    }
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logAll()
+            ->logOnlyDirty();
+    }
+
+    public function tapActivity(Activity $activity, string $eventName): void
+    {
+        $props = $activity->properties ? $activity->properties->toArray() : [];
+
+        if (isset($props['attributes']) && array_key_exists('no_kk', $props['attributes'])) {
+            $props['attributes']['no_kk'] = '[diubah]';
+        }
+
+        if (isset($props['old']) && array_key_exists('no_kk', $props['old'])) {
+            $props['old']['no_kk'] = '[diubah]';
+        }
+
+        $activity->properties = collect($props);
     }
 
     protected static function booted(): void
