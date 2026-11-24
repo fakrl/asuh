@@ -6,6 +6,7 @@ use App\Filament\Resources\MasterAnaks\Pages\CreateMasterAnak;
 use App\Filament\Resources\MasterAnaks\Pages\EditMasterAnak;
 use App\Filament\Resources\MasterAnaks\Pages\ListMasterAnaks;
 use App\Filament\Resources\MasterAnaks\Pages\ViewMasterAnak;
+use App\Filament\Resources\MasterAnaks\RelationManagers\RiwayatPendidikanRelationManager;
 use App\Filament\Resources\MasterAnaks\Schemas\MasterAnakForm;
 use App\Filament\Resources\MasterAnaks\Tables\MasterAnaksTable;
 use App\Models\MasterAnak;
@@ -66,7 +67,7 @@ class MasterAnakResource extends Resource
     public static function getRelations(): array
     {
         return [
-            // Relation managers
+            RiwayatPendidikanRelationManager::class,
         ];
     }
 

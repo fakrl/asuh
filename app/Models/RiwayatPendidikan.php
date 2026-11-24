@@ -42,6 +42,26 @@ class RiwayatPendidikan extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saving(function (RiwayatPendidikan $record) {
+            // Auto-set status_program dari peristiwa_pendidikan
+            $peristiwa = $record->peristiwa_pendidikan instanceof PeristiwaPendidikan
+                ? $record->peristiwa_pendidikan->value
+                : (string) $record->peristiwa_pendidikan;
+
+            if ($peristiwa === 'Lulus') {
+                $record->status_program = StatusProgram::Lulus;
+            } elseif ($peristiwa === 'Putus Sekolah') {
+                $record->status_program = StatusProgram::Keluar;
+            }
+
+            if (empty($record->pic_input) && auth()->check()) {
+                $record->pic_input = auth()->id();
+            }
+        });
+    }
+
     public function anak(): BelongsTo
     {
         return $this->belongsTo(MasterAnak::class, 'anak_id');
