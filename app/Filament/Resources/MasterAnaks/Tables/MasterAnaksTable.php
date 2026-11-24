@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Filament\Resources\MasterAnaks\Tables;
+
+use App\Enums\JenisKelamin;
+use App\Models\MasterAnak;
+use App\Models\RefOption;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ForceDeleteAction;
+use Filament\Actions\ForceDeleteBulkAction;
+use Filament\Actions\RestoreAction;
+use Filament\Actions\RestoreBulkAction;
+use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Table;
+
+class MasterAnaksTable
+{
+    public static function configure(Table $table): Table
+    {
+        $user = auth()->user();
+        $isAdmin = $user?->isAdmin();
+
+        return $table
+            ->columns([
+                TextColumn::make('id_anak')
+                    ->label('ID Anak')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold'),
+
+                TextColumn::make('nama_anak')
+                    ->label('Nama Anak')
+                    ->searchable()
+                    ->sortable(),
+
+                TextColumn::make('jenis_kelamin')
+                    ->label('L/P')
+                    ->formatStateUsing(fn ($state) => $state instanceof JenisKelamin ? $state->value : $state)
+                    ->badge()
+                    ->color(fn ($state) => ($state instanceof JenisKelamin ? $state->value : $state) === 'Laki-laki' ? 'info' : 'danger'),
+
+                TextColumn::make('tanggal_lahir')
+                    ->label('Tgl Lahir (Usia)')
+                    ->formatStateUsing(function (MasterAnak $record): string {
+                        $tgl = $record->tanggal_lahir?->format('d/m/Y') ?? '-';
+                        $usia = $record->usia;
+                        return $usia !== null ? "{$tgl} ({$usia} th)" : $tgl;
+                    })
+                    ->sortable(),
+
+                TextColumn::make('no_kk_display')
+                    ->label('No. KK')
+                    ->toggleable(),
+
+                TextColumn::make('area_aa')
+                    ->label('Area AA')
+                    ->badge()
+                    ->sortable(),
+
+                TextColumn::make('tanggal_terdaftar')
+                    ->label('Terdaftar')
+                    ->date('d/m/Y')
+                    ->sortable(),
+
+                TextColumn::make('status_terkini')
+                    ->label('Status Terkini')
+                    ->badge()
+                    ->color(fn ($state) => str_contains($state, 'Aktif') ? 'success' : (str_contains($state, 'Lulus') ? 'info' : 'gray')),
+            ])
+            ->defaultSort('id_anak', 'desc')
+            ->filters([
+                SelectFilter::make('area_aa')
+                    ->label('Area AA')
+                    ->options(fn () => RefOption::byKategori('area_aa')->active()->pluck('nilai', 'nilai')),
+
+                SelectFilter::make('jenis_kelamin')
+                    ->label('Jenis Kelamin')
+                    ->options([
+                        JenisKelamin::LakiLaki->value => 'Laki-laki',
+                        JenisKelamin::Perempuan->value => 'Perempuan',
+                    ]),
+
+                TrashedFilter::make()
+                    ->visible(fn () => $isAdmin),
+            ])
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                DeleteAction::make()->visible(fn () => $isAdmin),
+                RestoreAction::make()->visible(fn () => $isAdmin),
+                ForceDeleteAction::make()->visible(fn () => $isAdmin),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()->visible(fn () => $isAdmin),
+                    RestoreBulkAction::make()->visible(fn () => $isAdmin),
+                    ForceDeleteBulkAction::make()->visible(fn () => $isAdmin),
+                ]),
+            ]);
+    }
+}
