@@ -129,7 +129,7 @@ class DemoSeeder extends Seeder
                 'tanggal_terdaftar' => $tglDaftar,
                 'nama_ayah' => 'Ayah ' . $nama,
                 'nama_ibu' => 'Ibu ' . $nama,
-                'status_keluarga' => $i % 3 === 0 ? 'Yatim' : ($i % 3 === 1 ? 'Piatu' : 'Dhuafa'),
+                'catatan' => $i % 3 === 0 ? 'Keluarga Yatim' : ($i % 3 === 1 ? 'Keluarga Piatu' : 'Keluarga Dhuafa'),
             ]);
 
             // Riwayat Pendidikan (2-3 TA: 2022/2023, 2023/2024, 2024/2025)
