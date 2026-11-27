@@ -10,6 +10,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 
 class UserForm
 {
@@ -32,7 +33,8 @@ class UserForm
                 TextInput::make('password')
                     ->label('Kata Sandi')
                     ->password()
-                    ->minLength(10)
+                    ->rule(Password::min(10)->mixedCase()->numbers())
+                    ->helperText('Minimal 10 karakter, wajib mengandung huruf besar, huruf kecil, dan angka.')
                     ->required(fn (string $operation): bool => $operation === 'create')
                     ->dehydrated(fn (?string $state): bool => filled($state)),
 

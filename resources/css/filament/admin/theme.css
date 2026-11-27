@@ -1,0 +1,232 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/**/*';
+
+:root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --surface-raised: #fafaf8;
+    --ink: #1a1a18;
+    --sec: #5a5a52;
+    --mut: #9a9a90;
+    --line: rgba(26, 26, 24, 0.12);
+    --accent: #2d7a6e;
+    --accent-soft: rgba(45, 122, 110, 0.12);
+    --accent-hover: #236159;
+    --status-aktif: #2d7a6e;
+    --status-lulus: #4a7c3f;
+    --status-berhenti: #c0392b;
+    --status-cuti: #b8860b;
+    --shadow: 0 10px 34px rgba(26, 26, 24, 0.10);
+    --shadow-hover: 0 16px 48px rgba(26, 26, 24, 0.16);
+    --pill: rgba(255, 255, 255, 0.78);
+    --tbtn: rgba(26, 26, 24, 0.07);
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-serif: 'Fraunces', Georgia, serif;
+    --m3-standard: cubic-bezier(0.2, 0, 0, 1);
+    --m3-decelerate: cubic-bezier(0, 0, 0, 1);
+    --m3-short: 150ms;
+    --m3-medium: 250ms;
+    --m3-long: 400ms;
+}
+
+.dark,
+html[data-theme='dark'] {
+    --bg: #111210;
+    --surface: #1c1c1a;
+    --surface-raised: #242422;
+    --ink: #f0f0ea;
+    --sec: #a8a89e;
+    --mut: #6a6a62;
+    --line: rgba(240, 240, 234, 0.12);
+    --accent: #4db8a8;
+    --accent-soft: rgba(77, 184, 168, 0.14);
+    --accent-hover: #5dcaba;
+    --status-aktif: #4db8a8;
+    --status-lulus: #6cb55a;
+    --status-berhenti: #e05a4b;
+    --status-cuti: #d4a52e;
+    --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+    --shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.65);
+    --pill: rgba(28, 28, 26, 0.80);
+    --tbtn: rgba(240, 240, 234, 0.08);
+}
+
+body.fi-body {
+    background-color: var(--bg) !important;
+    color: var(--ink);
+    font-family: var(--font-sans);
+}
+
+.fi-main {
+    animation: siaaPageLoad var(--m3-long) var(--m3-decelerate) both;
+}
+
+@keyframes siaaPageLoad {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fi-main { animation: none; }
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ── Sidebar & Topbar ── */
+.fi-sidebar {
+    background-color: var(--surface) !important;
+    border-right: 1px solid var(--line) !important;
+}
+
+.fi-sidebar-item-active > a,
+.fi-sidebar-item-active > button {
+    background: var(--accent-soft) !important;
+    border-left: 3px solid var(--accent);
+}
+
+.fi-topbar > nav {
+    background: var(--pill) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line) !important;
+}
+
+/* ── Typography Editorial (Fraunces) ── */
+.fi-header-heading,
+.siaa-serif {
+    font-family: var(--font-serif);
+    letter-spacing: -0.01em;
+}
+
+/* ── Stat Card (re-daily .box shift-shadow) ── */
+.fi-wi-stats-overview-stat {
+    background: var(--surface) !important;
+    border: 1.5px solid var(--ink) !important;
+    border-radius: 22px !important;
+    transition: transform var(--m3-medium) var(--m3-standard), box-shadow var(--m3-medium) var(--m3-standard);
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--accent);
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-family: var(--font-serif) !important;
+    font-weight: 800 !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* ── Sections & Cards ── */
+.fi-section,
+.fi-ta-ctn {
+    border-radius: 22px !important;
+    border: 1px solid var(--line) !important;
+    background: var(--surface) !important;
+}
+
+/* ── Buttons (pill style + M3 active press) ── */
+.fi-btn {
+    border-radius: 999px !important;
+    transition: transform var(--m3-short) var(--m3-standard), box-shadow var(--m3-medium) var(--m3-standard);
+}
+
+.fi-btn:active {
+    transform: scale(0.97);
+}
+
+/* ── StatusBadge ── */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    line-height: 1.2;
+}
+
+.badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge-aktif    { color: var(--status-aktif);    background: rgba(45, 122, 110, 0.10); }
+.badge-lulus    { color: var(--status-lulus);    background: rgba(74, 124, 63, 0.10); }
+.badge-berhenti { color: var(--status-berhenti); background: rgba(192, 57, 43, 0.10); }
+.badge-cuti     { color: var(--status-cuti);     background: rgba(184, 134, 11, 0.10); }
+.badge-netral   { color: var(--sec);             background: var(--tbtn); }
+
+/* ── Row Highlight ── */
+.siaa-row-danger  { background-color: rgba(192, 57, 43, 0.05) !important; }
+.siaa-row-success { background-color: rgba(74, 124, 63, 0.05) !important; }
+.siaa-row-warning { background-color: rgba(184, 134, 11, 0.05) !important; }
+
+/* ── ProfilAnak Hero Card ── */
+.profil-hero {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 26px;
+    padding: clamp(20px, 3vw, 32px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    box-shadow: 6px 6px 0 var(--accent);
+}
+
+.profil-hero-identity {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.profil-avatar {
+    flex: none;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: var(--font-serif);
+    font-size: 1.65rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -0.02em;
+}
+
+.profil-avatar-sm {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}

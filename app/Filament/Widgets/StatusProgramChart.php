@@ -13,6 +13,8 @@ class StatusProgramChart extends ChartWidget
 
     protected ?string $heading = 'Distribusi Status Program';
 
+    protected ?string $description = 'Grafik donat distribusi status program anak asuh pada tahun ajaran terpilih';
+
     protected static ?int $sort = 3;
 
     protected function getData(): array
@@ -38,10 +40,10 @@ class StatusProgramChart extends ChartWidget
                     'label' => 'Status Program',
                     'data' => $data,
                     'backgroundColor' => [
-                        '#10b981', // Aktif - Green
-                        '#3b82f6', // Lulus - Blue
-                        '#ef4444', // Keluar - Red
-                        '#f59e0b', // Cuti - Amber
+                        '#2d7a6e', // Aktif - Sage Teal
+                        '#4a7c3f', // Lulus - Sage Green
+                        '#c0392b', // Keluar - Warm Red
+                        '#b8860b', // Cuti - Warm Amber
                     ],
                 ],
             ],

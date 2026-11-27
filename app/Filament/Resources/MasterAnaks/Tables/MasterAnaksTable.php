@@ -32,6 +32,9 @@ class MasterAnaksTable
         $isAdmin = $user?->isAdmin();
 
         return $table
+            ->searchPlaceholder('Cari nama anak atau ID (AA-XXXXX)...')
+            ->emptyStateHeading('Belum ada data anak asuh')
+            ->emptyStateDescription('Tambahkan data anak asuh baru atau sesuaikan filter pencarian.')
             ->columns([
                 TextColumn::make('id_anak')
                     ->label('ID Anak')
@@ -48,7 +51,8 @@ class MasterAnaksTable
                     ->label('L/P')
                     ->formatStateUsing(fn ($state) => $state instanceof JenisKelamin ? $state->value : $state)
                     ->badge()
-                    ->color(fn ($state) => ($state instanceof JenisKelamin ? $state->value : $state) === 'Laki-laki' ? 'info' : 'danger'),
+                    ->color(fn ($state) => ($state instanceof JenisKelamin ? $state->value : $state) === 'Laki-laki' ? 'info' : 'danger')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('tanggal_lahir')
                     ->label('Tgl Lahir (Usia)')
@@ -57,11 +61,12 @@ class MasterAnaksTable
                         $usia = $record->usia;
                         return $usia !== null ? "{$tgl} ({$usia} th)" : $tgl;
                     })
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('no_kk_display')
                     ->label('No. KK')
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('area_aa')
                     ->label('Area AA')
@@ -71,13 +76,26 @@ class MasterAnaksTable
                 TextColumn::make('tanggal_terdaftar')
                     ->label('Terdaftar')
                     ->date('d/m/Y')
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('status_terkini')
                     ->label('Status Terkini')
                     ->badge()
-                    ->color(fn ($state) => str_contains($state, 'Aktif') ? 'success' : (str_contains($state, 'Lulus') ? 'info' : 'gray')),
+                    ->color(fn ($state) => match (true) {
+                        str_contains((string) $state, 'Aktif') => 'primary',
+                        str_contains((string) $state, 'Lulus') => 'success',
+                        str_contains((string) $state, 'Keluar'), str_contains((string) $state, 'Putus') => 'danger',
+                        str_contains((string) $state, 'Cuti') => 'warning',
+                        default => 'gray',
+                    }),
             ])
+            ->recordClasses(fn (MasterAnak $record) => match (true) {
+                str_contains($record->status_terkini, 'Keluar'), str_contains($record->status_terkini, 'Putus') => 'siaa-row-danger',
+                str_contains($record->status_terkini, 'Lulus') => 'siaa-row-success',
+                str_contains($record->status_terkini, 'Cuti') => 'siaa-row-warning',
+                default => null,
+            })
             ->defaultSort('id_anak', 'desc')
             ->filters([
                 SelectFilter::make('area_aa')
@@ -132,7 +150,10 @@ class MasterAnaksTable
             ])
             ->toolbarActions([
                 ExportBulkAction::make()
-                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic])),
+                    ->visible(fn () => in_array(auth()->user()?->role, [Role::Admin, Role::Pic]))
+                    ->requiresConfirmation()
+                    ->modalHeading('Konfirmasi Export Data')
+                    ->modalDescription(fn ($records) => "Anda akan mengekspor {$records->count()} data anak asuh. Lanjutkan?"),
                 BulkActionGroup::make([
                     DeleteBulkAction::make()->visible(fn () => $isAdmin),
                     RestoreBulkAction::make()->visible(fn () => $isAdmin),

@@ -17,27 +17,42 @@
     </div>
 
     @if($anak)
-        <!-- Header Profil & Aksi Edit -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center bg-white dark:bg-gray-800 p-6 rounded-xl shadow border border-gray-200 dark:border-gray-700 gap-4">
-            <div>
-                <div class="flex items-center gap-3">
-                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{{ $anak->nama_anak }}</h2>
-                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200">
-                        {{ $anak->id_anak }}
-                    </span>
-                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200">
-                        Area: {{ $anak->area_aa }}
-                    </span>
+        @php
+            $parts = preg_split('/\s+/', trim($anak->nama_anak ?? ''));
+            $initials = strtoupper(mb_substr($parts[0] ?? 'A', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
+            $terakhir = $anak->riwayatPendidikan->sortByDesc('tahun_ajaran')->first();
+            $statusLabel = $terakhir
+                ? (is_object($terakhir->status_program) ? $terakhir->status_program->value : (string) $terakhir->status_program)
+                : 'Belum ada riwayat';
+            $ringkasPendidikan = $terakhir
+                ? (is_object($terakhir->tingkat) ? $terakhir->tingkat->value : $terakhir->tingkat) . " Kelas {$terakhir->kelas} · TA {$terakhir->tahun_ajaran}"
+                : 'Belum ada riwayat pendidikan';
+        @endphp
+
+        <!-- Hero Card Profil & Aksi Edit -->
+        <div class="profil-hero">
+            <div class="profil-hero-identity">
+                <div class="profil-avatar" aria-hidden="true">{{ $initials }}</div>
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="text-xs font-bold tracking-wider uppercase text-gray-500 dark:text-gray-400">
+                            {{ $anak->id_anak }}
+                        </span>
+                        <x-status-badge :status="$statusLabel" />
+                    </div>
+                    <h2 class="siaa-serif text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white mt-1 truncate">
+                        {{ $anak->nama_anak }}
+                    </h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                        Area: <strong>{{ $anak->area_aa }}</strong> &middot; {{ $ringkasPendidikan }}
+                    </p>
                 </div>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Terdaftar sejak: {{ $anak->tanggal_terdaftar?->format('d F Y') ?? '-' }}
-                </p>
             </div>
 
             @if($this->canEdit())
                 <a
                     href="{{ \App\Filament\Resources\MasterAnaks\MasterAnakResource::getUrl('edit', ['record' => $anak]) }}"
-                    class="inline-flex items-center px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg shadow-sm transition"
+                    class="inline-flex items-center px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-full shadow-sm transition"
                 >
                     Edit Data Anak
                 </a>

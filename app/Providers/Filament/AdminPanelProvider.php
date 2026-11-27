@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use Filament\FontProviders\GoogleFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -25,9 +26,19 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
+            ->brandName('SIAA')
+            ->favicon(asset('images/favicon.svg'))
+            ->darkMode(true)
+            ->font('Plus Jakarta Sans', provider: GoogleFontProvider::class)
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex('#2d7a6e'),
+                'gray' => Color::hex('#9a9a90'),
+                'danger' => Color::hex('#c0392b'),
+                'success' => Color::hex('#4a7c3f'),
+                'warning' => Color::hex('#b8860b'),
+                'info' => Color::hex('#2d7a6e'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

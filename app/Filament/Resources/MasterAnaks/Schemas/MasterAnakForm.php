@@ -79,6 +79,7 @@ class MasterAnakForm
                             ->label('Nomor Kartu Keluarga (KK)')
                             ->maxLength(16)
                             ->rule('digits:16')
+                            ->helperText('16 digit angka. Akan ditampilkan sebagian untuk Viewer.')
                             ->hidden(fn () => $isViewer)
                             ->validationMessages([
                                 'digits' => 'Nomor KK harus tepat 16 digit angka.',

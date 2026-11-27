@@ -13,6 +13,8 @@ class PendidikanChart extends ChartWidget
 
     protected ?string $heading = 'Distribusi Jenjang Pendidikan';
 
+    protected ?string $description = 'Grafik batang jumlah anak asuh berdasarkan jenjang pendidikan';
+
     protected static ?int $sort = 2;
 
     protected function getData(): array
@@ -38,11 +40,11 @@ class PendidikanChart extends ChartWidget
                     'label' => "Jumlah Anak (TA {$ta})",
                     'data' => $data,
                     'backgroundColor' => [
-                        '#f59e0b',
-                        '#3b82f6',
-                        '#10b981',
-                        '#8b5cf6',
-                        '#6b7280',
+                        '#2d7a6e', // SD
+                        '#4a7c3f', // SMP
+                        '#b8860b', // SMA
+                        '#7a5a3c', // SMK
+                        '#9a9a90', // Lainnya
                     ],
                 ],
             ],

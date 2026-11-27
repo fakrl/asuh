@@ -17,6 +17,31 @@ class Dashboard extends BaseDashboard
 
     protected static ?string $title = 'Dashboard Ringkasan';
 
+    public function mount(): void
+    {
+        $savedTa = session('dashboard_filter_ta');
+        $savedArea = session('dashboard_filter_area');
+
+        if ($savedTa && empty($this->filters['tahun_ajaran'])) {
+            $this->filters['tahun_ajaran'] = $savedTa;
+        }
+
+        if ($savedArea && empty($this->filters['area_aa'])) {
+            $this->filters['area_aa'] = $savedArea;
+        }
+    }
+
+    public function updatedFilters(): void
+    {
+        if (isset($this->filters['tahun_ajaran'])) {
+            session(['dashboard_filter_ta' => $this->filters['tahun_ajaran']]);
+        }
+
+        if (array_key_exists('area_aa', $this->filters ?? [])) {
+            session(['dashboard_filter_area' => $this->filters['area_aa']]);
+        }
+    }
+
     public function filtersForm(Schema $schema): Schema
     {
         $currentTa = TahunAjaran::current();

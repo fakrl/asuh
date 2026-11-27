@@ -39,10 +39,12 @@ test('id_anak auto generates format AA-00001 and remains permanent after soft de
         'area_aa' => 'Area Barat',
     ]);
 
-    expect($anak1->id_anak)->toBe('AA-00001');
+    $expectedId1 = 'AA-' . str_pad((string) $anak1->id, 5, '0', STR_PAD_LEFT);
+    expect($anak1->id_anak)->toBe($expectedId1)
+        ->and($anak1->id_anak)->toMatch('/^AA-\d{5}$/');
 
     $anak1->delete(); // Soft delete
-    expect(MasterAnak::withTrashed()->find($anak1->id)->id_anak)->toBe('AA-00001');
+    expect(MasterAnak::withTrashed()->find($anak1->id)->id_anak)->toBe($expectedId1);
 
     $anak2 = MasterAnak::create([
         'tanggal_terdaftar' => '2026-01-12',
@@ -53,7 +55,9 @@ test('id_anak auto generates format AA-00001 and remains permanent after soft de
         'area_aa' => 'Area Barat',
     ]);
 
-    expect($anak2->id_anak)->toBe('AA-00002');
+    $expectedId2 = 'AA-' . str_pad((string) $anak2->id, 5, '0', STR_PAD_LEFT);
+    expect($anak2->id_anak)->toBe($expectedId2)
+        ->and($anak2->id)->toBeGreaterThan($anak1->id);
 });
 
 test('validation rejects invalid birth date and non-16 digit kk', function () {

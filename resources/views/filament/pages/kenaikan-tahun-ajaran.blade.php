@@ -200,18 +200,23 @@
                     }
                 @endphp
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach ($rekap as $hasil => $count)
-                        <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                            <div class="text-xs text-gray-500">{{ $hasil }}</div>
-                            <div class="text-lg font-bold">{{ $count }} anak</div>
+                        <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+                            <div class="text-lg font-bold text-gray-900 dark:text-white">{{ $count }} anak &rarr; {{ $hasil }}</div>
                         </div>
                     @endforeach
                 </div>
 
-                <div class="flex justify-between pt-6 border-t border-gray-200 dark:border-gray-800">
+                <div class="flex justify-between pt-6 border-t border-gray-200 dark:border-gray-800" x-data="{ locked: false }">
                     <x-filament::button color="gray" wire:click="backToStep2">&larr; Periksa Kembali</x-filament::button>
-                    <x-filament::button color="success" wire:click="execute">
+                    <x-filament::button
+                        color="success"
+                        wire:click="execute"
+                        wire:loading.attr="disabled"
+                        x-bind:disabled="locked"
+                        x-on:click="locked = true; setTimeout(() => locked = false, 3000)"
+                    >
                         Konfirmasi & Eksekusi Sekarang
                     </x-filament::button>
                 </div>

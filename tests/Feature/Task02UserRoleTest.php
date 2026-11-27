@@ -79,7 +79,7 @@ test('admin can create user with validation', function () {
         ->fillForm([
             'name' => 'PIC Baru',
             'email' => 'picbaru@asuh.test',
-            'password' => 'password1234',
+            'password' => 'Password1234',
             'role' => Role::Pic->value,
             'area_aa' => null,
             'is_active' => true,
@@ -92,7 +92,7 @@ test('admin can create user with validation', function () {
         ->fillForm([
             'name' => 'PIC Salah Area',
             'email' => 'picsalah@asuh.test',
-            'password' => 'password1234',
+            'password' => 'Password1234',
             'role' => Role::Pic->value,
             'area_aa' => 'Area Tidak Ada',
             'is_active' => true,
@@ -105,7 +105,7 @@ test('admin can create user with validation', function () {
         ->fillForm([
             'name' => 'PIC Sukses',
             'email' => 'picsukses@asuh.test',
-            'password' => 'password1234',
+            'password' => 'Password1234',
             'role' => Role::Pic->value,
             'area_aa' => 'Area Selatan',
             'is_active' => true,

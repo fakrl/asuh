@@ -35,6 +35,14 @@ class KegiatanTerbaru extends BaseWidget
                     ->label('Nama Anak')
                     ->weight('bold')
                     ->color('primary')
+                    ->html()
+                    ->formatStateUsing(function (?string $state): string {
+                        $name = e($state ?? '-');
+                        $parts = preg_split('/\s+/', trim($state ?? ''));
+                        $initials = strtoupper(mb_substr($parts[0] ?? 'A', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
+
+                        return "<span class=\"inline-flex items-center gap-2\"><span class=\"profil-avatar-sm\" aria-hidden=\"true\">{$initials}</span><span>{$name}</span></span>";
+                    })
                     ->url(fn (RiwayatKegiatan $record) => $record->anak ? url("/admin/profil-anak/{$record->anak->id_anak}") : null),
 
                 TextColumn::make('bentuk_kegiatan')
@@ -49,6 +57,8 @@ class KegiatanTerbaru extends BaseWidget
                     ->label('PIC')
                     ->default('-'),
             ])
+            ->emptyStateHeading('Belum ada kegiatan tercatat')
+            ->emptyStateDescription('Belum ada kegiatan tercatat untuk tahun ajaran ini.')
             ->paginated(false);
     }
 }
