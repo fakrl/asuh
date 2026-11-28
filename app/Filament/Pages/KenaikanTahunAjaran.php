@@ -12,6 +12,7 @@ use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use UnitEnum;
 
 class KenaikanTahunAjaran extends Page
@@ -179,6 +180,20 @@ class KenaikanTahunAjaran extends Page
 
     public function execute(): void
     {
+        $rateKey = 'wizard:' . Auth::id();
+        if (RateLimiter::tooManyAttempts($rateKey, 1)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            Notification::make()
+                ->title('Terlalu Cepat')
+                ->body("Tunggu {$seconds} detik sebelum menjalankan wizard lagi.")
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        RateLimiter::hit($rateKey, 60);
+
         $service = app(KenaikanKelasService::class);
 
         try {

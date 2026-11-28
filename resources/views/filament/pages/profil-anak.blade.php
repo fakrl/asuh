@@ -1,25 +1,167 @@
 <x-filament-panels::page>
-    <!-- Pencarian Anak Asuh -->
-    <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow border border-gray-200 dark:border-gray-700">
-        <label for="select-anak" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Cari & Pilih Anak Asuh:
-        </label>
-        <select
-            id="select-anak"
-            wire:model.live="id_anak"
-            class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white shadow-sm focus:border-primary-500 focus:ring-primary-500"
-        >
-            <option value="">-- Pilih Anak Asuh --</option>
-            @foreach($this->anakOptions as $id => $label)
-                <option value="{{ $id }}">{{ $label }}</option>
-            @endforeach
-        </select>
+    <!-- Bar Pencarian & Filter Direktori Anak -->
+    <div class="fi-section p-4 md:p-5 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-4">
+                <label for="search-anak" class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
+                    Cari Nama / ID Anak
+                </label>
+                <input
+                    id="search-anak"
+                    type="text"
+                    wire:model.live.debounce.250ms="search"
+                    placeholder="Ketik nama atau ID (AA-00001)..."
+                    class="siaa-control"
+                />
+            </div>
+
+            <div class="md:col-span-3">
+                <label for="filter-area" class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
+                    Filter Area
+                </label>
+                <select
+                    id="filter-area"
+                    wire:model.live="areaFilter"
+                    class="siaa-control"
+                >
+                    <option value="">Semua Area</option>
+                    @foreach($this->areaOptions as $area)
+                        <option value="{{ $area }}">{{ $area }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="{{ $this->canCreate ? 'md:col-span-3' : 'md:col-span-5' }}">
+                <label for="select-anak" class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">
+                    Lompat Cepat
+                </label>
+                <select
+                    id="select-anak"
+                    wire:model.live="id_anak"
+                    class="siaa-control"
+                >
+                    <option value="">-- Pilih Anak Asuh --</option>
+                    @foreach($this->anakOptions as $id => $label)
+                        <option value="{{ $id }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            @if($this->canCreate)
+                <div class="md:col-span-2">
+                    <a
+                        href="{{ \App\Filament\Resources\MasterAnaks\MasterAnakResource::getUrl('create') }}"
+                        class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded-full shadow-sm transition"
+                    >
+                        + Tambah Anak
+                    </a>
+                </div>
+            @endif
+        </div>
     </div>
 
+    @if(!$anak)
+        <!-- Roster Card Grid Anak (Ala SICASTI) -->
+        <div class="flex items-center justify-between">
+            <p class="text-sm text-gray-600 dark:text-gray-400">
+                Menampilkan <strong>{{ $this->anakCards->count() }}</strong> dari <strong>{{ $this->anakCards->total() }}</strong> anak asuh.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            @forelse($this->anakCards as $item)
+                @php
+                    $itemParts = preg_split('/\s+/', trim($item->nama_anak ?? ''));
+                    $itemInitials = strtoupper(mb_substr($itemParts[0] ?? 'A', 0, 1) . mb_substr($itemParts[1] ?? '', 0, 1));
+                    $itemFoto = $this->fotoUrl($item);
+                    $itemTerakhir = $item->riwayatPendidikanTerakhir;
+                    $itemStatus = $itemTerakhir
+                        ? (is_object($itemTerakhir->status_program) ? $itemTerakhir->status_program->value : (string) $itemTerakhir->status_program)
+                        : 'Belum ada riwayat';
+                    $itemPendidikan = $itemTerakhir
+                        ? (is_object($itemTerakhir->tingkat) ? $itemTerakhir->tingkat->value : $itemTerakhir->tingkat) . " Kls {$itemTerakhir->kelas} · {$itemTerakhir->nama_sekolah}"
+                        : 'Belum ada riwayat pendidikan';
+                    $domisiliParts = array_filter([$item->kecamatan, $item->kabupaten_kota]);
+                    $bioText = filled($item->catatan)
+                        ? $item->catatan
+                        : (!empty($domisiliParts) ? 'Domisili: ' . implode(', ', $domisiliParts) : 'Anak asuh terdaftar pada program pembinaan.');
+                    $picNama = $this->picByArea[$item->area_aa] ?? 'Belum ada PIC';
+                @endphp
+
+                <a href="{{ url('/admin/profil-anak/' . $item->id_anak) }}" class="anak-card group">
+                    <div class="anak-card-media">
+                        @if($itemFoto)
+                            <img
+                                src="{{ $itemFoto }}"
+                                alt="Foto {{ $item->nama_anak }}"
+                                loading="lazy"
+                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            />
+                            <div class="anak-card-placeholder" style="display:none;">
+                                <span>{{ $itemInitials }}</span>
+                            </div>
+                        @else
+                            <div class="anak-card-placeholder">
+                                <span>{{ $itemInitials }}</span>
+                            </div>
+                        @endif
+
+                        <span class="anak-card-id">{{ $item->id_anak }}</span>
+                        <div class="anak-card-badge">
+                            <x-status-badge :status="$itemStatus" />
+                        </div>
+                    </div>
+
+                    <div class="anak-card-body">
+                        <h3 class="siaa-serif text-xl font-bold text-gray-900 dark:text-white group-hover:text-primary-600 transition truncate">
+                            {{ $item->nama_anak }}
+                        </h3>
+                        <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-1">
+                            {{ $item->area_aa }} &middot; {{ $item->usia !== null ? $item->usia . ' th' : '-' }} &middot; {{ $item->jenis_kelamin?->value ?? '-' }}
+                        </p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                            PIC: <span class="font-semibold text-gray-700 dark:text-gray-200">{{ $picNama }}</span>
+                        </p>
+                        <p class="text-xs text-primary-700 dark:text-primary-400 font-medium mt-1.5 truncate">
+                            {{ $itemPendidikan }}
+                        </p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 mt-2 line-clamp-2 leading-relaxed">
+                            {{ $bioText }}
+                        </p>
+
+                        <div class="mt-4 pt-3 border-t border-dashed border-gray-200 dark:border-gray-700 flex items-center justify-between text-xs font-bold text-primary-600 dark:text-primary-400">
+                            <span>Lihat Profil & Bio</span>
+                            <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+                        </div>
+                    </div>
+                </a>
+            @empty
+                <div class="col-span-full fi-section p-10 text-center text-gray-500 dark:text-gray-400">
+                    Tidak ada anak asuh yang cocok dengan pencarian "{{ $search }}".
+                </div>
+            @endforelse
+        </div>
+
+        @if($this->anakCards->hasPages())
+            <div class="pt-2">
+                {{ $this->anakCards->links() }}
+            </div>
+        @endif
+    @endif
+
     @if($anak)
+        <div>
+            <a
+                href="{{ url('/admin/profil-anak') }}"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:text-primary-600 transition"
+            >
+                &larr; Kembali ke Daftar Kartu Anak
+            </a>
+        </div>
         @php
             $parts = preg_split('/\s+/', trim($anak->nama_anak ?? ''));
             $initials = strtoupper(mb_substr($parts[0] ?? 'A', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
+            $anakFoto = $this->fotoUrl($anak);
             $terakhir = $anak->riwayatPendidikan->sortByDesc('tahun_ajaran')->first();
             $statusLabel = $terakhir
                 ? (is_object($terakhir->status_program) ? $terakhir->status_program->value : (string) $terakhir->status_program)
@@ -32,7 +174,17 @@
         <!-- Hero Card Profil & Aksi Edit -->
         <div class="profil-hero">
             <div class="profil-hero-identity">
-                <div class="profil-avatar" aria-hidden="true">{{ $initials }}</div>
+                @if($anakFoto)
+                    <img
+                        src="{{ $anakFoto }}"
+                        alt="Foto {{ $anak->nama_anak }}"
+                        class="profil-avatar object-cover"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    />
+                    <div class="profil-avatar" style="display:none;" aria-hidden="true">{{ $initials }}</div>
+                @else
+                    <div class="profil-avatar" aria-hidden="true">{{ $initials }}</div>
+                @endif
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2.5">
                         <span class="text-xs font-bold tracking-wider uppercase text-gray-500 dark:text-gray-400">
@@ -46,6 +198,11 @@
                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                         Area: <strong>{{ $anak->area_aa }}</strong> &middot; {{ $ringkasPendidikan }}
                     </p>
+                    @if(filled($anak->catatan))
+                        <p class="text-sm text-gray-700 dark:text-gray-300 mt-2 max-w-2xl">
+                            {{ $anak->catatan }}
+                        </p>
+                    @endif
                 </div>
             </div>
 

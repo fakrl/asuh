@@ -11,6 +11,7 @@ use App\Support\TahunAjaran;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Cache;
 
 class StatsOverview extends BaseWidget
 {
@@ -28,28 +29,36 @@ class StatsOverview extends BaseWidget
 
         [$mulaiTa, $akhirTa] = TahunAjaran::range($ta);
 
-        // 1. Total Anak: tanggal_terdaftar <= akhir TA terpilih
-        $totalAnak = MasterAnak::visibleTo()
-            ->where('tanggal_terdaftar', '<=', $akhirTa->toDateString())
-            ->count();
+        $user = auth()->user();
+        $scopeKey = $user?->isPic() ? "pic_{$user->area_aa}" : ($user?->role?->value ?? 'guest');
+        $ver = Cache::get('siaa_data_version', 1);
 
-        // 2. Aktif: jumlah baris riwayat_pendidikan pada TA terpilih dengan status_program = 'Aktif'
-        $anakAktif = RiwayatPendidikan::visibleTo()
-            ->where('tahun_ajaran', $ta)
-            ->where('status_program', StatusProgram::Aktif)
-            ->count();
+        [$totalAnak, $anakAktif, $anakBaru, $lulusSma] = Cache::remember(
+            "siaa:stats:v{$ver}:{$ta}:{$scopeKey}",
+            now()->addMinutes(5),
+            function () use ($ta, $mulaiTa, $akhirTa) {
+                $totalAnak = MasterAnak::visibleTo()
+                    ->where('tanggal_terdaftar', '<=', $akhirTa->toDateString())
+                    ->count();
 
-        // 3. Anak Baru: tanggal_terdaftar di dalam range TA terpilih (1 Juli s/d 30 Juni)
-        $anakBaru = MasterAnak::visibleTo()
-            ->whereBetween('tanggal_terdaftar', [$mulaiTa->toDateString(), $akhirTa->toDateString()])
-            ->count();
+                $anakAktif = RiwayatPendidikan::visibleTo()
+                    ->where('tahun_ajaran', $ta)
+                    ->where('status_program', StatusProgram::Aktif)
+                    ->count();
 
-        // 4. Lulus SMA: peristiwa_pendidikan = 'Lulus' dan tingkat IN ('SMA', 'SMK') pada TA terpilih
-        $lulusSma = RiwayatPendidikan::visibleTo()
-            ->where('tahun_ajaran', $ta)
-            ->where('peristiwa_pendidikan', PeristiwaPendidikan::Lulus)
-            ->whereIn('tingkat', [Tingkat::SMA, Tingkat::SMK])
-            ->count();
+                $anakBaru = MasterAnak::visibleTo()
+                    ->whereBetween('tanggal_terdaftar', [$mulaiTa->toDateString(), $akhirTa->toDateString()])
+                    ->count();
+
+                $lulusSma = RiwayatPendidikan::visibleTo()
+                    ->where('tahun_ajaran', $ta)
+                    ->where('peristiwa_pendidikan', PeristiwaPendidikan::Lulus)
+                    ->whereIn('tingkat', [Tingkat::SMA, Tingkat::SMK])
+                    ->count();
+
+                return [$totalAnak, $anakAktif, $anakBaru, $lulusSma];
+            }
+        );
 
         return [
             Stat::make('Total Anak Terdaftar', (string) $totalAnak)

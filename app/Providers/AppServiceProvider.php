@@ -2,9 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\DokumenAnak;
+use App\Models\MasterAnak;
+use App\Models\RiwayatKegiatan;
+use App\Models\RiwayatPendidikan;
 use App\Policies\ActivityPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -43,5 +48,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('wizard', function (Request $request) {
             return Limit::perMinute(1)->by($request->user()?->id ?: $request->ip());
         });
+
+        foreach ([MasterAnak::class, RiwayatPendidikan::class, RiwayatKegiatan::class, DokumenAnak::class] as $model) {
+            $model::saved(fn () => Cache::increment('siaa_data_version'));
+            $model::deleted(fn () => Cache::increment('siaa_data_version'));
+        }
     }
 }

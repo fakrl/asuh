@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\MasterAnaks\Schemas;
 
 use App\Enums\JenisKelamin;
+use App\Enums\Role;
 use App\Models\MasterAnak;
 use App\Models\RefOption;
+use App\Models\User;
 use App\Support\DriveLink;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -116,8 +118,22 @@ class MasterAnakForm
                     ->columns(2)
                     ->schema([
                         Select::make('area_aa')
-                            ->label('Area AA')
-                            ->options(fn () => RefOption::byKategori('area_aa')->active()->pluck('nilai', 'nilai'))
+                            ->label('Area AA (PIC Penanggung Jawab)')
+                            ->options(function () {
+                                $pics = User::query()
+                                    ->where('role', Role::Pic)
+                                    ->where('is_active', true)
+                                    ->whereNotNull('area_aa')
+                                    ->get(['name', 'area_aa'])
+                                    ->groupBy('area_aa')
+                                    ->map(fn ($u) => $u->pluck('name')->implode(', '));
+
+                                return RefOption::byKategori('area_aa')
+                                    ->active()
+                                    ->pluck('nilai', 'nilai')
+                                    ->map(fn ($area) => isset($pics[$area]) ? "{$area} — PIC: {$pics[$area]}" : "{$area} — (Belum ada PIC aktif)");
+                            })
+                            ->helperText('Setiap anak terhubung langsung ke PIC pada area yang dipilih.')
                             ->default(fn () => $isPic ? $user->area_aa : null)
                             ->disabled(fn () => $isPic)
                             ->dehydrated()

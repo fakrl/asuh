@@ -39,7 +39,7 @@ class KegiatanTerbaru extends BaseWidget
                     ->formatStateUsing(function (?string $state): string {
                         $name = e($state ?? '-');
                         $parts = preg_split('/\s+/', trim($state ?? ''));
-                        $initials = strtoupper(mb_substr($parts[0] ?? 'A', 0, 1) . mb_substr($parts[1] ?? '', 0, 1));
+                        $initials = e(strtoupper(mb_substr($parts[0] ?? 'A', 0, 1) . mb_substr($parts[1] ?? '', 0, 1)));
 
                         return "<span class=\"inline-flex items-center gap-2\"><span class=\"profil-avatar-sm\" aria-hidden=\"true\">{$initials}</span><span>{$name}</span></span>";
                     })
