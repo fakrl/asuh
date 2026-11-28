@@ -542,14 +542,16 @@ Tambahkan ke `resources/css/filament/admin/theme.css`:
 
 ## 13. Checklist Implementasi
 
-- [ ] `php artisan make:filament-theme` — generate base CSS
-- [ ] Daftarkan Google Fonts: Plus Jakarta Sans + Fraunces
-- [ ] Paste color tokens (§2.1) ke `theme.css`
-- [ ] Set `->colors()` di AdminPanelProvider (§10, Step 3)
-- [ ] Buat custom badge component untuk status program
-- [ ] Buat ProfilAnak hero card layout (§6)
-- [ ] Override stat card dashboard styling (§7)
-- [ ] Dark mode toggle button di topbar
-- [ ] Favicon + brand logo custom
-- [ ] Test di mobile viewport 375px dan 768px
-- [ ] Test dark mode contrast ratio (WCAG AA: min 4.5:1)
+- [x] `php artisan make:filament-theme` — generate base CSS
+- [x] Daftarkan Google Fonts: Plus Jakarta Sans + Fraunces
+- [x] Paste color tokens (§2.1) ke `theme.css`
+- [x] Set `->colors()` di AdminPanelProvider (§10, Step 3)
+- [x] Buat custom badge component untuk status program
+- [x] Buat ProfilAnak hero card + roster card grid dengan foto & bio + pagination 6/halaman
+- [x] Override stat card dashboard styling (§7)
+- [x] Dark mode toggle (`->darkMode(true)`) + SPA mode (`->spa()`)
+- [x] Favicon SVG + brand name `SIAA`
+- [x] Floating pill topbar (`48px`) + floating vertical sidebar (`border-radius: 24px`)
+- [x] Styling komponen detail: `.siaa-control`, Laravel/Filament pagination pill, `.fi-modal-window`, `.fi-dropdown-panel`, `.fi-tabs`, `.fi-badge`, compact table (`0.8rem`)
+- [ ] Test manual di mobile viewport 375px dan 768px
+- [ ] Audit contrast ratio dark mode secara manual di browser (WCAG AA: min 4.5:1)

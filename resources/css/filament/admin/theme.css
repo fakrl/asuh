@@ -227,6 +227,59 @@ body.fi-body {
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* ── Pagination (Laravel Links & Filament Table Pagination) ── */
+nav[aria-label='Pagination Navigation'] a,
+nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span,
+nav[aria-label='Pagination Navigation'] span[aria-disabled='true'] > span {
+    border-radius: 999px !important;
+    border-color: var(--line) !important;
+    background: var(--surface) !important;
+    color: var(--ink) !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    margin-inline: 2px;
+    transition: background var(--m3-short) var(--m3-standard), border-color var(--m3-short) var(--m3-standard);
+}
+
+nav[aria-label='Pagination Navigation'] a:hover {
+    background: var(--tbtn) !important;
+    border-color: var(--accent) !important;
+}
+
+nav[aria-label='Pagination Navigation'] span[aria-current='page'] > span {
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+    color: #ffffff !important;
+}
+
+.fi-pagination-item-button {
+    border-radius: 999px !important;
+}
+
+/* ── Modals, Dropdowns, Tabs & Badges ── */
+.fi-modal-window {
+    border-radius: 26px !important;
+    border: 1.5px solid var(--ink) !important;
+    background: var(--surface) !important;
+    box-shadow: 8px 8px 0 var(--accent) !important;
+}
+
+.fi-dropdown-panel {
+    border-radius: 18px !important;
+    border: 1px solid var(--line) !important;
+    background: var(--surface) !important;
+    box-shadow: var(--shadow) !important;
+}
+
+.fi-tabs {
+    border-radius: 999px !important;
+}
+
+.fi-badge {
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+}
+
 /* ── Form Inputs (Modern Rounded + Accent Ring) ── */
 .fi-input-wrp {
     border-radius: 14px !important;

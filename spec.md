@@ -736,3 +736,19 @@ Lihat commit history. Task 1–14 sudah diimplementasikan dan diuji.
 | Chart warna tidak semantik | Warna per status/tingkat di dataset | 17 |
 | Avatar KegiatanTerbaru | Inisial per item | 17 |
 | Aksesibilitas: chart aria-label | `aria-label` di chart widget | 19 |
+
+---
+
+### Task 20 — What-If Hardening, Session Revocation & Detail UX Polish [BARU]
+
+**Tujuan:** Menjamin keamanan sesi berjalan, konsistensi penuh `design.md` hingga komponen kecil (pagination, modal, dropdown, tabs), dan kelancaran workflow pengguna di semua role.
+
+**Skenario What-If & Solusi:**
+1. **What-If User dinonaktifkan saat masih login:** `Authenticate` middleware Filament mengecek `User::canAccessPanel()` (`is_active`) pada setiap request; jika `false`, langsung ditolak (`403`).
+2. **What-If Direktori ProfilAnak terlalu panjang:** Terapkan `WithPagination` (`paginate(6)`) dengan reset page otomatis saat `$search` atau `$areaFilter` berubah, kontrol `.siaa-control`, dan shortcut `"+ Tambah Anak"` + `"Kelola Riwayat & Dokumen"`.
+3. **What-If Detail ProfilAnak masih pakai warna/card default lama:** Selaraskan 5 section detail (`Identitas`, `Pendidikan Terkini`, `Riwayat Pendidikan`, `Riwayat Kegiatan`, `Dokumen`) memakai `.fi-section`, heading `.siaa-serif`, dan tombol sage-teal pill (`bg-primary-600 rounded-full`).
+4. **What-If Komponen sekunder merusak tema (Pagination, Modal, Dropdown, Tabs):** Tambahkan styling pill pagination, modal `26px` + shift-shadow, dropdown `18px`, dan badge pill di `theme.css`.
+5. **What-If Wizard diklik berulang cepat / API Livewire ditembak langsung:** Enforce `RateLimiter::tooManyAttempts('wizard:' . Auth::id(), 1)` di `KenaikanTahunAjaran::execute()`.
+6. **What-If Tabel melebar di layar laptop:** Font tabel `0.8rem`, header `0.72rem`, padding compact `0.55rem 0.75rem`.
+
+**Verifikasi:** `tests/Feature/Task20WhatIfAndFlowTest.php` + seluruh suite (`php artisan test`) 100% hijau.

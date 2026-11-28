@@ -207,18 +207,26 @@
             </div>
 
             @if($this->canEdit())
-                <a
-                    href="{{ \App\Filament\Resources\MasterAnaks\MasterAnakResource::getUrl('edit', ['record' => $anak]) }}"
-                    class="inline-flex items-center px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-full shadow-sm transition"
-                >
-                    Edit Data Anak
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a
+                        href="{{ \App\Filament\Resources\MasterAnaks\MasterAnakResource::getUrl('view', ['record' => $anak]) }}"
+                        class="inline-flex items-center px-4 py-2.5 border border-gray-300 dark:border-gray-600 hover:border-primary-600 text-gray-800 dark:text-gray-200 text-xs font-bold rounded-full transition"
+                    >
+                        Kelola Riwayat & Dokumen
+                    </a>
+                    <a
+                        href="{{ \App\Filament\Resources\MasterAnaks\MasterAnakResource::getUrl('edit', ['record' => $anak]) }}"
+                        class="inline-flex items-center px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded-full shadow-sm transition"
+                    >
+                        Edit Data Anak
+                    </a>
+                </div>
             @endif
         </div>
 
         <!-- 1. Identitas Anak -->
-        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow border border-gray-200 dark:border-gray-700">
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white border-b pb-2 mb-4">1. Identitas Anak</h3>
+        <div class="fi-section p-6">
+            <h3 class="siaa-serif text-lg font-bold text-gray-900 dark:text-white border-b border-dashed border-gray-200 dark:border-gray-700 pb-2.5 mb-4">1. Identitas Anak</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
                 <div>
                     <span class="text-gray-500 dark:text-gray-400 block">Nama Lengkap:</span>
@@ -384,17 +392,17 @@
                         href="https://drive.google.com/drive/folders/{{ $anak->id_folder_dokumen }}"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-lg shadow-sm transition"
+                        class="inline-flex items-center px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold rounded-full shadow-sm transition"
                     >
-                        📁 Buka Folder Drive Anak
+                        Buka Folder Drive Anak &nearr;
                     </a>
                 @else
                     <button
                         type="button"
                         disabled
-                        class="inline-flex items-center px-4 py-2 bg-gray-300 dark:bg-gray-700 text-gray-500 cursor-not-allowed text-sm font-semibold rounded-lg shadow-sm"
+                        class="inline-flex items-center px-5 py-2.5 bg-gray-200 dark:bg-gray-800 text-gray-500 cursor-not-allowed text-xs font-bold rounded-full border border-gray-300 dark:border-gray-700"
                     >
-                        📁 Folder Drive Belum Diisi
+                        Folder Drive Belum Diisi
                     </button>
                 @endif
             </div>
@@ -409,9 +417,9 @@
                                 href="{{ $dok->link_dokumen }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700 hover:bg-blue-100 rounded-lg text-xs font-semibold transition"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary-50/70 dark:bg-primary-950/40 text-primary-700 dark:text-primary-300 border border-primary-600/30 hover:bg-primary-100 dark:hover:bg-primary-900/50 rounded-full text-xs font-bold transition"
                             >
-                                📄 {{ $jenis }} ({{ $dok->tahun_ajaran ?? 'Terbaru' }}) ↗
+                                {{ $jenis }} ({{ $dok->tahun_ajaran ?? 'Terbaru' }}) &nearr;
                             </a>
                         @endif
                     @empty
