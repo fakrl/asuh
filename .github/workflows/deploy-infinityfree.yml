@@ -1,0 +1,113 @@
+name: Deploy InfinityFree (SIAA)
+
+on:
+  workflow_dispatch:
+    inputs:
+      layout:
+        description: 'Layout folder di server (fallback = htdocs/app-core)'
+        required: true
+        default: 'fallback'
+        type: choice
+        options:
+          - fallback
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, zip, bcmath
+          coverage: none
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Composer dependencies (production)
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
+      - name: Install NPM dependencies & build Vite assets
+        run: |
+          npm install
+          npm run build
+
+      - name: Assemble InfinityFree bundle (layout=fallback)
+        run: |
+          mkdir -p dist/htdocs/app-core
+          cp -R public/. dist/htdocs/
+          rm -f dist/htdocs/hot
+
+          # Point index.php to ./app-core/
+          sed -i "s|__DIR__.'/../|__DIR__.'/app-core/|g" dist/htdocs/index.php
+
+          # Copy Laravel core into htdocs/app-core
+          cp -R app bootstrap config database resources routes storage vendor artisan composer.json composer.lock dist/htdocs/app-core/
+
+          # Clean local caches, logs, and trim vendor tests/docs to speed up FTP upload
+          rm -f dist/htdocs/app-core/bootstrap/cache/*.php
+          rm -f dist/htdocs/app-core/storage/logs/*.log
+          rm -rf dist/htdocs/app-core/storage/framework/cache/data/*
+          rm -rf dist/htdocs/app-core/storage/framework/sessions/*
+          rm -rf dist/htdocs/app-core/storage/framework/views/*
+          find dist/htdocs/app-core/vendor -type d \( -name tests -o -name Tests -o -name doc -o -name docs \) -prune -exec rm -rf {} +
+
+          # Harden .htaccess: block dotfiles (.env, .ftp-deploy-sync-state.json) and direct access to app-core/
+          cat << 'EOF' > dist/htdocs/.htaccess
+          <IfModule mod_rewrite.c>
+              <IfModule mod_negotiation.c>
+                  Options -MultiViews -Indexes
+              </IfModule>
+
+              RewriteEngine On
+
+              # Block dotfiles (.env, .ftp-deploy-sync-state.json, .git, etc.)
+              RewriteRule "(^|/)\." - [F,L]
+
+              # Block direct HTTP access to Laravel core directory
+              RewriteRule ^app-core(/|$) - [F,L]
+
+              # Handle Authorization Header
+              RewriteCond %{HTTP:Authorization} .
+              RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+              # Redirect Trailing Slashes If Not A Folder...
+              RewriteCond %{REQUEST_FILENAME} !-d
+              RewriteCond %{REQUEST_URI} (.+)/$
+              RewriteRule ^ %1 [L,R=301]
+
+              # Send Requests To Front Controller...
+              RewriteCond %{REQUEST_FILENAME} !-d
+              RewriteCond %{REQUEST_FILENAME} !-f
+              RewriteRule ^ index.php [L]
+          </IfModule>
+
+          <FilesMatch "^\.">
+              Require all denied
+          </FilesMatch>
+          EOF
+
+          # Extra protection inside app-core/
+          printf "Require all denied\n" > dist/htdocs/app-core/.htaccess
+
+      - name: Deploy to InfinityFree via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/htdocs/
+          server-dir: ./htdocs/
+          exclude: |
+            **/.git*
+            **/app-core/.env
+            **/app-core/storage/logs/**
+            **/app-core/storage/framework/sessions/**
+            **/app-core/storage/framework/views/**
+            **/app-core/storage/framework/cache/**
