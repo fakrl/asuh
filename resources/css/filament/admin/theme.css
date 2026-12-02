@@ -54,7 +54,12 @@ html[data-theme='dark'] {
     --tbtn: rgba(240, 240, 234, 0.08);
 }
 
-body.fi-body {
+html,
+body,
+body.fi-body,
+.fi-layout,
+.fi-main-ctn,
+.fi-main {
     background-color: var(--bg) !important;
     color: var(--ink);
     font-family: var(--font-sans);
@@ -336,6 +341,7 @@ body.fi-body {
 .fi-section-content {
     background: transparent !important;
     box-shadow: none !important;
+    border-top: none !important;
     border-color: var(--line) !important;
 }
 

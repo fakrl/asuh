@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panduan Pengguna &amp; Spesifikasi Modul — SIAA</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #1a1a18;
+    background: #ffffff;
+    font-size: 10pt;
+    line-height: 1.55;
+  }
+  .cover {
+    border: 2px solid #1a1a18;
+    border-radius: 16px;
+    padding: 22px 24px;
+    background: #f5f5f0;
+    margin-bottom: 18px;
+    box-shadow: 6px 6px 0 #2d7a6e;
+  }
+  .badge {
+    display: inline-block;
+    background: #2d7a6e;
+    color: #fff;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-family: Georgia, serif;
+    font-size: 20pt;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .lead { color: #5a5a52; font-size: 9.5pt; }
+  h2 {
+    font-family: Georgia, serif;
+    font-size: 13pt;
+    color: #2d7a6e;
+    border-bottom: 1.5px dashed #c8c8be;
+    padding-bottom: 4px;
+    margin: 16px 0 8px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    margin: 10px 0 4px;
+    color: #1a1a18;
+    page-break-after: avoid;
+  }
+  p, li { font-size: 9.5pt; color: #2b2b27; }
+  ul { padding-left: 18px; margin: 4px 0 8px; }
+  li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px;
+    font-size: 8.8pt;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #d4d4ca;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f5f5f0;
+    font-weight: 700;
+    color: #1a1a18;
+  }
+  .modul {
+    border: 1px solid #d4d4ca;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+    background: #fafaf8;
+  }
+  .modul-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px dashed #d4d4ca;
+    padding-bottom: 5px;
+    margin-bottom: 7px;
+  }
+  .modul-title { font-family: Georgia, serif; font-size: 11.5pt; font-weight: 700; color: #1a1a18; }
+  .modul-path { font-size: 8pt; color: #2d7a6e; font-weight: 700; }
+  .grid3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .box {
+    background: #fff;
+    border: 1px solid #e4e4dc;
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .box-label {
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #2d7a6e;
+    margin-bottom: 3px;
+  }
+  .role-bar {
+    margin-top: 7px;
+    padding: 6px 9px;
+    background: #eef5f3;
+    border-left: 3px solid #2d7a6e;
+    border-radius: 4px;
+    font-size: 8.8pt;
+  }
+  code {
+    background: #ecece5;
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 8.5pt;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="badge">Panduan Resmi Pengguna &bull; SIAA v2</span>
+  <h1>Sistem Informasi Anak Asuh (SIAA)</h1>
+  <p class="lead">Dokumen panduan operasional lengkap untuk <strong>Admin</strong>, <strong>PIC Area</strong>, dan <strong>Viewer</strong>: struktur data setiap modul, fungsi bisnis, alur kerja harian, dan batasan hak akses per role.</p>
+</div>
+
+<h2>1. Ringkasan 3 Role &amp; Matriks Hak Akses</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Fitur / Modul</th>
+      <th>Admin (Pengelola Pusat)</th>
+      <th>PIC (Penanggung Jawab Area)</th>
+      <th>Viewer (Pemantau / Donatur Internal)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Login &amp; Keamanan Akun</strong></td>
+      <td>Penuh (limit 5x gagal/menit)</td>
+      <td>Penuh (ditolak jika nonaktif)</td>
+      <td>Penuh (ditolak jika nonaktif)</td>
+    </tr>
+    <tr>
+      <td><strong>Dashboard Ringkasan</strong></td>
+      <td>Lihat metrik seluruh area</td>
+      <td>Lihat metrik khusus <code>area_aa</code> miliknya</td>
+      <td>Lihat metrik seluruh area (read-only)</td>
+    </tr>
+    <tr>
+      <td><strong>Profil Anak Asuh (Kartu &amp; Detail)</strong></td>
+      <td>Lihat semua + tombol Edit/Kelola</td>
+      <td>Hanya area sendiri + tombol Edit/Kelola (area lain 403)</td>
+      <td>Lihat semua (<code>no_kk</code> disensor <code>************1234</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Master Anak Asuh</strong></td>
+      <td>CRUD semua area, Soft Delete, Restore, Export</td>
+      <td>Create &amp; Edit khusus area sendiri, Export area sendiri</td>
+      <td>Lihat tabel saja (tanpa field KK, tanpa Edit/Hapus/Export)</td>
+    </tr>
+    <tr>
+      <td><strong>Riwayat Pendidikan</strong></td>
+      <td>CRUD semua + boleh tambah setelah Lulus/Keluar</td>
+      <td>CRUD khusus area sendiri (tidak bisa hapus)</td>
+      <td>Lihat saja (read-only)</td>
+    </tr>
+    <tr>
+      <td><strong>Riwayat Kegiatan</strong></td>
+      <td>CRUD semua area, Export</td>
+      <td>CRUD khusus area sendiri, Export area sendiri</td>
+      <td>Lihat saja (read-only)</td>
+    </tr>
+    <tr>
+      <td><strong>Dokumen Anak (Link Drive)</strong></td>
+      <td>CRUD semua area, Export</td>
+      <td>CRUD khusus area sendiri, Export area sendiri</td>
+      <td>Lihat &amp; buka tautan (read-only)</td>
+    </tr>
+    <tr>
+      <td><strong>Wizard Kenaikan Tahun Ajaran</strong></td>
+      <td>Proses semua area (atau filter area)</td>
+      <td>Proses khusus anak di area sendiri</td>
+      <td>Tidak punya akses (<code>403</code>)</td>
+    </tr>
+    <tr>
+      <td><strong>Pengaturan (User, Referensi, Audit Log)</strong></td>
+      <td>Kelola penuh</td>
+      <td>Tidak punya akses (<code>403</code>)</td>
+      <td>Tidak punya akses (<code>403</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Penjelasan Lengkap Tiap Modul (Data, Fungsi, &amp; Hak Akses)</h2>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 1 &mdash; Autentikasi &amp; Keamanan Sesi</span>
+    <span class="modul-path">/admin/login</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Diproses</div>
+      <ul>
+        <li><code>email</code> (keyboard email di HP, autofill aktif)</li>
+        <li><code>password</code> (ikon mata revealable)</li>
+        <li><code>remember</code> (ingat sesi)</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Gerbang tunggal sistem (tidak ada halaman publik).</li>
+        <li>Rate limit 5x percobaan/menit.</li>
+        <li>Jika gagal: email tetap terisi, form bergoyang, fokus kembali ke password.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Semua user aktif (Admin, PIC, Viewer) bisa login. User dengan status <code>is_active = false</code> langsung diblokir (<code>403</code>) bahkan di tengah sesi aktif.</div>
+</div>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 2 &mdash; Dashboard Ringkasan</span>
+    <span class="modul-path">/admin</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Ditampilkan</div>
+      <ul>
+        <li><strong>Filter Global:</strong> Tahun Ajaran (tersimpan di session).</li>
+        <li><strong>4 Kartu Statistik:</strong> Total Anak, Anak Aktif, Anak Baru (1 Jul&ndash;30 Jun), Lulus SMA/SMK.</li>
+        <li><strong>2 Grafik:</strong> Distribusi Jenjang (SD&ndash;SMK) &amp; Status Program.</li>
+        <li><strong>10 Kegiatan Terbaru</strong> &amp; <strong>Pencarian Cepat</strong> (min. 2 huruf).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Pemantauan eksekutif per tahun ajaran secara cepat.</li>
+        <li>Navigasi langsung ke halaman Profil Anak dari hasil cari atau daftar kegiatan terbaru.</li>
+        <li>Sapaan personal <code>Halo, [Nama]</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Admin &amp; Viewer melihat agregat seluruh area; PIC otomatis hanya melihat statistik &amp; kegiatan anak di area miliknya.</div>
+</div>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 3 &mdash; Profil Anak Asuh (Direktori Kartu &amp; Detail)</span>
+    <span class="modul-path">/admin/profil-anak/{id_anak?}</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Ditampilkan</div>
+      <ul>
+        <li><strong>Direktori Kartu (6/halaman):</strong> Foto (dari dokumen <code>Pas Foto</code> Drive atau avatar inisial), <code>id_anak</code>, status badge, nama, area, usia, PIC penanggung jawab, jenjang terakhir, bio singkat.</li>
+        <li><strong>Halaman Detail 5 Seksi:</strong> Identitas, Pendidikan Terkini, Riwayat Pendidikan (ASC), Riwayat Kegiatan (DESC + modal cerita), Dokumen (tombol Folder Drive &amp; tautan terkini).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Menampilkan rapor &amp; profil lengkap satu anak dalam satu layar.</li>
+        <li>Pencarian live nama/ID, filter area, lompat cepat, dan tombol pintas <code>+ Tambah Anak</code> serta <code>Kelola Riwayat &amp; Dokumen</code>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Admin &amp; Viewer bisa melihat semua profil (Viewer hanya melihat <code>no_kk</code> tersensor). PIC hanya bisa membuka profil anak di areanya (area lain <code>403</code>). Tombol Edit/Kelola hanya tampil untuk Admin &amp; PIC yang berhak.</div>
+</div>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 4 &mdash; Master Anak Asuh</span>
+    <span class="modul-path">/admin/master-anaks</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Dicatat</div>
+      <ul>
+        <li><strong>Identitas:</strong> <code>id_anak</code> (otomatis <code>AA-00001</code>, permanen), <code>nama_anak</code>, <code>jenis_kelamin</code>, <code>tempat_lahir</code>, <code>tanggal_lahir</code> (&lt; tgl daftar), <code>tanggal_terdaftar</code>.</li>
+        <li><strong>Keluarga:</strong> <code>no_kk</code> (16 digit), nama &amp; pekerjaan ayah/ibu, anak ke-, jumlah saudara.</li>
+        <li><strong>Domisili &amp; Admin:</strong> <code>area_aa</code> (tampil beserta nama PIC), desa/kecamatan/kab/provinsi, <code>id_folder_dokumen</code> (ekstrak otomatis dari URL Drive), <code>catatan</code>.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Basis data utama identitas anak.</li>
+        <li>Peringatan non-blocking jika ada duplikat <code>no_kk</code> (saudara kandung) atau nama+tgl lahir sama.</li>
+        <li>Status terkini dihitung otomatis dari riwayat pendidikan terakhir (bukan input manual).</li>
+        <li>Row tabel berwarna sesuai status + Export Excel/CSV.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Admin (CRUD semua + Soft Delete/Restore + Export). PIC (Create/Edit area sendiri, <code>area_aa</code> terkunci + Export area sendiri). Viewer (Read-only, kolom KK disensor, form KK tersembunyi).</div>
+</div>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 5 &mdash; Riwayat Pendidikan</span>
+    <span class="modul-path">/admin/riwayat-pendidikans</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Dicatat</div>
+      <ul>
+        <li><code>anak_id</code>, <code>tahun_ajaran</code> (unik per anak, format <code>YYYY/YYYY</code>), <code>tanggal_penetapan</code>.</li>
+        <li><code>tingkat</code> (SD/SMP/SMA/SMK/Lainnya), <code>kelas</code>, <code>nama_sekolah</code>, alamat &amp; wilayah sekolah.</li>
+        <li><code>status_program</code> (Aktif/Lulus/Keluar/Cuti), <code>peristiwa_pendidikan</code>, <code>alasan_berhenti</code> (muncul &amp; wajib jika Keluar/Putus Sekolah), <code>catatan</code>.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Mencatat jejak sekolah anak tiap tahun ajaran (1 baris per anak per TA).</li>
+        <li>Otomatisasi status: peristiwa <code>Lulus</code> &rarr; status <code>Lulus</code>; <code>Putus Sekolah</code> &rarr; status <code>Keluar</code>.</li>
+        <li>Mencegah riwayat baru setelah anak berstatus Lulus/Keluar (kecuali oleh Admin dengan catatan).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Admin (CRUD semua + reopen program). PIC (Create/Edit area sendiri, tanpa Delete). Viewer (Read-only).</div>
+</div>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 6 &mdash; Riwayat Kegiatan</span>
+    <span class="modul-path">/admin/riwayat-kegiatans</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Dicatat</div>
+      <ul>
+        <li><code>anak_id</code>, <code>tanggal_kegiatan</code>, <code>tahun_ajaran_laporan</code> (auto dari tanggal, batas 1 Juli), <code>bentuk_kegiatan</code>, <code>nama_kegiatan</code>, <code>agenda</code>, <code>event</code>, <code>wilayah</code>, <code>pic</code>.</li>
+        <li><strong>Pelaporan SPP (opsional/collapsed):</strong> <code>nominal</code>, <code>bulan_spp</code> (1&ndash;12), <code>tahun_ajaran_spp</code>.</li>
+        <li><strong>Cerita (teks panjang):</strong> kondisi terbaru, hasil observasi, cerita home visit, cerita anak, cerita orang tua.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Log pendampingan lapangan (Home Visit, Kunjungan Sekolah, Observasi, SPP).</li>
+        <li>Terhubung ke profil anak (klik baris di profil membuka modal cerita lengkap).</li>
+        <li>Peringatan non-blocking jika tanggal kegiatan sebelum tanggal terdaftar anak.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Admin (CRUD semua + Export). PIC (CRUD &amp; Export khusus anak di areanya). Viewer (Read-only).</div>
+</div>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 7 &mdash; Dokumen Anak (Tautan Google Drive)</span>
+    <span class="modul-path">/admin/dokumen-anaks</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Dicatat</div>
+      <ul>
+        <li><code>anak_id</code>, <code>jenis_dokumen</code> (Rapor, Pas Foto, KK, Akta, Surat Donatur, dll), <code>tahun_ajaran</code>, <code>semester</code> (Ganjil/Genap).</li>
+        <li><code>tanggal_dokumen</code>, <code>nama_file</code>, <code>status_dokumen</code> (Tersedia / Belum tersedia / Perlu diperbarui), <code>link_dokumen</code> (URL Google Drive/Docs).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Katalog link dokumen tanpa upload file ke server (aman &amp; hemat penyimpanan).</li>
+        <li>Jika jenis dokumen = <code>Pas Foto</code> dan status <code>Tersedia</code>, fotonya otomatis tampil di Kartu Profil Anak.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Admin &amp; PIC (area sendiri) bisa CRUD &amp; Export. Viewer hanya bisa melihat daftar &amp; membuka tautan Drive yang tersedia.</div>
+</div>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 8 &mdash; Wizard Kenaikan Tahun Ajaran</span>
+    <span class="modul-path">/admin/kenaikan-tahun-ajaran</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Diproses</div>
+      <ul>
+        <li><strong>Step 1:</strong> <code>TA Asal</code>, <code>TA Tujuan</code> (otomatis +1 tahun), filter area.</li>
+        <li><strong>Step 2 (Proposal):</strong> Daftar anak <code>Aktif</code> di TA Asal (anak <code>Cuti</code> dilewati otomatis), pilihan hasil (Naik Kelas, Tinggal Kelas, Pindah Sekolah, Lulus, Putus Sekolah).</li>
+        <li><strong>Step 3:</strong> Ringkasan diff per hasil &amp; tombol eksekusi (rate limit 1x/menit).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Pembaruan massal riwayat pendidikan saat pergantian tahun ajaran dalam 1 transaksi DB atomik (gagal 1 = rollback semua) dan idempotent (aman bila diulang).</li>
+        <li>Otomatis meluluskan kelas 12 SMA/SMK dan mewajibkan sekolah baru untuk lulusan SD 6 / SMP 9.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Admin (semua area) dan PIC (khusus area sendiri). Viewer ditolak (<code>403</code>).</div>
+</div>
+
+<div class="modul">
+  <div class="modul-head">
+    <span class="modul-title">Modul 9 &mdash; Pengaturan Sistem (Khusus Admin)</span>
+    <span class="modul-path">/admin/users &bull; /admin/ref-options &bull; /admin/activity-logs</span>
+  </div>
+  <div class="grid3">
+    <div class="box">
+      <div class="box-label">Data yang Dikelola</div>
+      <ul>
+        <li><strong>Pengguna:</strong> nama, email, password (min 10 karakter, huruf besar+kecil+angka), role, <code>area_aa</code> (wajib bagi PIC), status <code>is_active</code>.</li>
+        <li><strong>Opsi Referensi:</strong> nilai dropdown <code>area_aa</code>, <code>bentuk_kegiatan</code>, <code>jenis_dokumen</code>, urutan, status aktif.</li>
+        <li><strong>Log Aktivitas:</strong> user pelaku, model, data lama vs baru (<code>no_kk</code> diganti <code>[diubah]</code>).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <div class="box-label">Fungsi Utama</div>
+      <ul>
+        <li>Mengatur akun pengguna dan langsung memutus akses jika dinonaktifkan.</li>
+        <li>Mengubah isi dropdown sistem secara dinamis tanpa mengubah kode.</li>
+        <li>Audit trail lengkap seluruh perubahan data untuk kepatuhan &amp; keamanan data anak.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Eksklusif <strong>Admin</strong>. PIC dan Viewer ditolak (<code>403</code>) di seluruh modul pengaturan.</div>
+</div>
+
+</body>
+</html>
