@@ -136,8 +136,53 @@
 <div class="cover">
   <span class="badge">Panduan Resmi Pengguna &bull; SIAA v2</span>
   <h1>Sistem Informasi Anak Asuh (SIAA)</h1>
-  <p class="lead">Dokumen panduan operasional lengkap untuk <strong>Admin</strong>, <strong>PIC Area</strong>, dan <strong>Viewer</strong>: struktur data setiap modul, fungsi bisnis, alur kerja harian, dan batasan hak akses per role.</p>
+  <p class="lead">Dokumen panduan operasional lengkap untuk <strong>Admin</strong>, <strong>PIC Area</strong>, dan <strong>Viewer</strong>: link akses &amp; akun per role, struktur data setiap modul, fungsi bisnis, alur kerja harian, dan batasan hak akses.</p>
 </div>
+
+<h2>0. Akses Aplikasi &amp; Daftar Akun Demo (3 Role)</h2>
+<p style="margin-bottom:6px;">Alamat panel admin: <code>https://asuhan.freedev.app/admin/login</code> &bull; Kata sandi semua akun demo: <code>password</code> <em>(segera ganti setelah masuk ke lingkungan produksi)</em>.</p>
+<table>
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>Email Login</th>
+      <th>Area Tugas</th>
+      <th>Ringkasan Wewenang</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Admin</strong></td>
+      <td><code>admin@asuh.test</code></td>
+      <td>Semua Area</td>
+      <td>Akses penuh seluruh modul, kelola Pengguna, Opsi Referensi, Log Aktivitas, Soft Delete/Restore, Export, Wizard, lihat <code>no_kk</code> penuh.</td>
+    </tr>
+    <tr>
+      <td><strong>PIC Barat</strong></td>
+      <td><code>pic.barat@asuh.test</code></td>
+      <td><code>Area Barat</code></td>
+      <td>CRUD Anak, Pendidikan, Kegiatan, Dokumen, Export &amp; Wizard khusus <code>Area Barat</code>; lihat <code>no_kk</code> penuh area sendiri.</td>
+    </tr>
+    <tr>
+      <td><strong>PIC Timur</strong></td>
+      <td><code>pic.timur@asuh.test</code></td>
+      <td><code>Area Timur</code></td>
+      <td>Sama seperti PIC Barat, khusus data anak di <code>Area Timur</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>PIC Selatan</strong></td>
+      <td><code>pic.selatan@asuh.test</code></td>
+      <td><code>Area Selatan</code></td>
+      <td>Sama seperti PIC Barat, khusus data anak di <code>Area Selatan</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Viewer</strong></td>
+      <td><code>viewer@asuh.test</code></td>
+      <td>Semua Area</td>
+      <td>Read-only (lihat Dashboard, Profil Anak, daftar data &amp; buka tautan dokumen); <code>no_kk</code> disensor (<code>************1234</code>).</td>
+    </tr>
+  </tbody>
+</table>
 
 <h2>1. Ringkasan 3 Role &amp; Matriks Hak Akses</h2>
 <table>
@@ -439,6 +484,49 @@
   </div>
   <div class="role-bar"><strong>Siapa bisa ngapain:</strong> Eksklusif <strong>Admin</strong>. PIC dan Viewer ditolak (<code>403</code>) di seluruh modul pengaturan.</div>
 </div>
+
+<h2>3. Panduan Langkah-per-Langkah Tugas Harian</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Tujuan / Tugas</th>
+      <th>Langkah di Aplikasi</th>
+      <th>Role yang Bisa</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Menambah Anak Asuh Baru</strong></td>
+      <td>Buka <em>Profil Anak Asuh &rarr; + Tambah Anak</em> (atau <em>Anak Asuh &rarr; Anak Asuh Baru</em>) &rarr; isi Identitas, Keluarga (KK 16 digit), pilih Area AA, tempel link Folder Drive &rarr; Simpan. ID <code>AA-XXXXX</code> terbit otomatis.</td>
+      <td>Admin, PIC (area sendiri)</td>
+    </tr>
+    <tr>
+      <td><strong>Menampilkan Foto Anak di Kartu Profil</strong></td>
+      <td>Buka <em>Dokumen Anak &rarr; Buat</em> &rarr; pilih anak &rarr; Jenis Dokumen = <code>Pas Foto</code> &rarr; Status = <code>Tersedia</code> &rarr; masukkan link file Google Drive foto &rarr; Simpan.</td>
+      <td>Admin, PIC (area sendiri)</td>
+    </tr>
+    <tr>
+      <td><strong>Mencatat Home Visit / Kegiatan &amp; SPP</strong></td>
+      <td>Buka <em>Riwayat Kegiatan &rarr; Buat</em> &rarr; pilih anak &amp; tanggal &rarr; isi bentuk kegiatan &amp; cerita &rarr; buka bagian <em>Pelaporan SPP (opsional)</em> bila ada nominal SPP &rarr; Simpan.</td>
+      <td>Admin, PIC (area sendiri)</td>
+    </tr>
+    <tr>
+      <td><strong>Memproses Kenaikan Kelas Massal</strong></td>
+      <td>Buka <em>Manajemen Pendidikan &rarr; Kenaikan Tahun Ajaran</em> &rarr; Step 1 pilih TA Asal &rarr; Step 2 periksa/ubah hasil &amp; isi sekolah tujuan (SD6/SMP9) &rarr; Step 3 konfirmasi &amp; eksekusi.</td>
+      <td>Admin, PIC (area sendiri)</td>
+    </tr>
+    <tr>
+      <td><strong>Menambah Akun PIC / Viewer Baru</strong></td>
+      <td>Buka <em>Pengaturan &rarr; Pengguna &rarr; Buat</em> &rarr; isi nama, email, password (min 10 karakter, huruf besar+kecil+angka), pilih Role &amp; Area AA (wajib untuk PIC) &rarr; aktifkan toggle <code>Aktif</code> &rarr; Simpan.</td>
+      <td>Admin saja</td>
+    </tr>
+    <tr>
+      <td><strong>Mengganti Mode Terang / Gelap</strong></td>
+      <td>Klik ikon profil di pojok kanan atas &rarr; pilih <strong>Light</strong>, <strong>Dark</strong>, atau <strong>System</strong> (mengikuti tema perangkat).</td>
+      <td>Semua Role</td>
+    </tr>
+  </tbody>
+</table>
 
 </body>
 </html>

@@ -1,6 +1,21 @@
 # Panduan Pengguna — Sistem Informasi Anak Asuh (SIAA)
 
-Panduan ini disusun untuk seluruh pengguna **SIAA** (**Admin**, **PIC**, dan **Viewer**) agar dapat memahami hak akses, alur kerja harian, dan seluruh fitur aplikasi dengan mudah.
+Panduan ini disusun untuk seluruh pengguna **SIAA** (**Admin**, **PIC**, dan **Viewer**) agar dapat memahami akses login, hak akses, alur kerja harian, dan seluruh fitur aplikasi dengan mudah.
+
+---
+
+## 0. Link Akses & Akun Demo (3 Role)
+
+- **URL Login:** `https://asuhan.freedev.app/admin/login`
+- **Password semua akun demo:** `password` *(segera ganti setelah masuk di lingkungan produksi)*
+
+| Role | Email Login | Area Tugas | Ringkasan Wewenang |
+|---|---|---|---|
+| **Admin** | `admin@asuh.test` | Semua Area | Full CRUD, Pengguna, Opsi Referensi, Log Aktivitas, Soft Delete/Restore, Export, Wizard, `no_kk` penuh |
+| **PIC Barat** | `pic.barat@asuh.test` | `Area Barat` | CRUD, Export, & Wizard khusus `Area Barat`; `no_kk` penuh area sendiri |
+| **PIC Timur** | `pic.timur@asuh.test` | `Area Timur` | Sama seperti PIC Barat, khusus `Area Timur` |
+| **PIC Selatan** | `pic.selatan@asuh.test` | `Area Selatan` | Sama seperti PIC Barat, khusus `Area Selatan` |
+| **Viewer** | `viewer@asuh.test` | Semua Area | Read-only seluruh area, `no_kk` disensor (`************1234`) |
 
 ---
 
