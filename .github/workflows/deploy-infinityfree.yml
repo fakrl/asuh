@@ -44,8 +44,9 @@ jobs:
           cp -R public/. dist/htdocs/
           rm -f dist/htdocs/hot
 
-          # Point index.php to ./app-core/
+          # Point index.php to ./app-core/ and set publicPath to htdocs/
           sed -i "s|__DIR__.'/../|__DIR__.'/app-core/|g" dist/htdocs/index.php
+          sed -i "s|(require_once __DIR__.'/app-core/bootstrap/app.php')|\$app = require_once __DIR__.'/app-core/bootstrap/app.php'; \$app->usePublicPath(__DIR__); \$app|" dist/htdocs/index.php
 
           # Copy Laravel core into htdocs/app-core
           cp -R app bootstrap config database resources routes storage vendor artisan composer.json composer.lock dist/htdocs/app-core/
@@ -56,6 +57,8 @@ jobs:
           rm -rf dist/htdocs/app-core/storage/framework/cache/data/*
           rm -rf dist/htdocs/app-core/storage/framework/sessions/*
           rm -rf dist/htdocs/app-core/storage/framework/views/*
+          mkdir -p dist/htdocs/app-core/bootstrap/cache dist/htdocs/app-core/storage/logs dist/htdocs/app-core/storage/framework/cache/data dist/htdocs/app-core/storage/framework/sessions dist/htdocs/app-core/storage/framework/views
+          touch dist/htdocs/app-core/bootstrap/cache/.gitkeep dist/htdocs/app-core/storage/logs/.gitkeep dist/htdocs/app-core/storage/framework/cache/data/.gitkeep dist/htdocs/app-core/storage/framework/sessions/.gitkeep dist/htdocs/app-core/storage/framework/views/.gitkeep
           find dist/htdocs/app-core/vendor -type d \( -name tests -o -name Tests -o -name doc -o -name docs \) -prune -exec rm -rf {} +
 
           # Harden .htaccess: block dotfiles (.env, .ftp-deploy-sync-state.json) and direct access to app-core/

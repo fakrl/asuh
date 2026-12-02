@@ -14,12 +14,12 @@
                     type="text"
                     wire:model.live.debounce.300ms="query"
                     placeholder="Ketik nama atau ID anak (contoh: Ahmad atau AA-00001)..."
-                    class="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white px-4 py-2.5 shadow-sm focus:border-primary-500 focus:ring-primary-500 text-sm"
+                    class="siaa-control"
                 />
             </div>
 
             @if(strlen(trim($query)) >= 2)
-                <div class="mt-2 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden divide-y divide-gray-100 dark:divide-gray-700 bg-white dark:bg-gray-800">
+                <div class="mt-2 rounded-2xl overflow-hidden divide-y divide-gray-200 dark:divide-gray-700" style="background: var(--surface-raised); border: 1px solid var(--line);">
                     @forelse($this->results as $anak)
                         <a
                             href="{{ url("/admin/profil-anak/{$anak->id_anak}") }}"

@@ -17,6 +17,13 @@ class Dashboard extends BaseDashboard
 
     protected static ?string $title = 'Dashboard Ringkasan';
 
+    public function getSubheading(): ?string
+    {
+        $name = auth()->user()?->name;
+
+        return $name ? "Halo, {$name} — ringkasan perkembangan anak asuh." : null;
+    }
+
     public function mount(): void
     {
         $savedTa = session('dashboard_filter_ta');

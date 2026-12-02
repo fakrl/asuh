@@ -169,3 +169,33 @@ test('What-If 6: RateLimiter wizard memblokir eksekusi kedua dalam 60 detik oleh
     $component->call('execute')
         ->assertNotified('Terlalu Cepat');
 });
+
+test('What-If 7: halaman login menampilkan layout dua panel Selamat datang kembali dan gagal login tetap mempertahankan email', function () {
+    $user = User::factory()->create([
+        'name' => 'Budi Admin',
+        'email' => 'budi@asuh.test',
+        'password' => 'P4ssword123',
+        'role' => Role::Admin,
+        'is_active' => true,
+    ]);
+
+    get('/admin/login')
+        ->assertSuccessful()
+        ->assertSee('Selamat datang kembali')
+        ->assertSee('Pendampingan anak asuh yang rapi dan terpantau.');
+
+    Livewire::test(\App\Filament\Pages\Auth\Login::class)
+        ->fillForm([
+            'email' => 'budi@asuh.test',
+            'password' => 'salah-banget',
+        ])
+        ->call('authenticate')
+        ->assertHasFormErrors(['password'])
+        ->assertSet('data.email', 'budi@asuh.test')
+        ->assertDispatched('login-failed');
+
+    actingAs($user);
+    get('/admin')
+        ->assertSuccessful()
+        ->assertSee('Halo, Budi Admin');
+});
