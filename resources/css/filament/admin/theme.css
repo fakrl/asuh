@@ -288,17 +288,18 @@ body.fi-body {
     letter-spacing: -0.01em;
 }
 
-/* ── Stat Card (re-daily .box shift-shadow) ── */
+/* ── Stat Card (re-daily .box shift-shadow, zero inner ring) ── */
 .fi-wi-stats-overview-stat {
     background: var(--surface) !important;
     border: 1.5px solid var(--ink) !important;
     border-radius: 22px !important;
+    box-shadow: none !important;
     transition: transform var(--m3-medium) var(--m3-standard), box-shadow var(--m3-medium) var(--m3-standard);
 }
 
 .fi-wi-stats-overview-stat:hover {
     transform: translate(-3px, -3px);
-    box-shadow: 6px 6px 0 var(--accent);
+    box-shadow: 6px 6px 0 var(--accent) !important;
 }
 
 .fi-wi-stats-overview-stat-value {
@@ -320,6 +321,7 @@ body.fi-body {
     border: 1px solid var(--line) !important;
     background: var(--surface) !important;
     box-shadow: 0 2px 12px rgba(26, 26, 24, 0.04) !important;
+    overflow: hidden;
 }
 
 .fi-wi-chart {
@@ -329,14 +331,12 @@ body.fi-body {
     box-shadow: none !important;
 }
 
-.fi-section-content-ctn {
+.fi-section-header,
+.fi-section-content-ctn,
+.fi-section-content {
     background: transparent !important;
-    border-top-color: var(--line) !important;
-}
-
-.fi-wi-stats-overview-stat {
-    ring: 0 !important;
-    --tw-ring-shadow: 0 0 #0000 !important;
+    box-shadow: none !important;
+    border-color: var(--line) !important;
 }
 
 .fi-ta-header-cell-label {
