@@ -44,9 +44,24 @@ jobs:
           cp -R public/. dist/htdocs/
           rm -f dist/htdocs/hot
 
-          # Point index.php to ./app-core/ and set publicPath to htdocs/
-          sed -i "s|__DIR__.'/../|__DIR__.'/app-core/|g" dist/htdocs/index.php
-          sed -i "s|(require_once __DIR__.'/app-core/bootstrap/app.php')|\$app = require_once __DIR__.'/app-core/bootstrap/app.php'; \$app->usePublicPath(__DIR__); \$app|" dist/htdocs/index.php
+          # Write InfinityFree index.php pointing to ./app-core/ and publicPath to htdocs/
+          cat << 'EOF' > dist/htdocs/index.php
+          <?php
+
+          use Illuminate\Http\Request;
+
+          define('LARAVEL_START', microtime(true));
+
+          if (file_exists($maintenance = __DIR__.'/app-core/storage/framework/maintenance.php')) {
+              require $maintenance;
+          }
+
+          require __DIR__.'/app-core/vendor/autoload.php';
+
+          $app = require_once __DIR__.'/app-core/bootstrap/app.php';
+          $app->usePublicPath(__DIR__);
+          $app->handleRequest(Request::capture());
+          EOF
 
           # Copy Laravel core into htdocs/app-core
           cp -R app bootstrap config database resources routes storage vendor artisan composer.json composer.lock dist/htdocs/app-core/
